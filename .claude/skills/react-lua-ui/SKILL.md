@@ -1,6 +1,6 @@
 ---
 name: react-lua-ui
-description: Building Roblox UI with React-Lua (jsdotlua/react + react-roblox) - how it differs from React JS (no JSX, no DOM, props are Instance properties, React.Event/React.Change keys, useState returns two values, bindings for animation), mounting with ReactRoblox.createRoot from UIController, and reading server state from attributes. Use whenever you create or change a UI component, hook, or the UI mount, or port a React web component to Roblox.
+description: Anything a player sees on screen, written in React-Lua (jsdotlua/react + react-roblox) - components, labels and messages, buttons, panels, HUD and menus; how it differs from React JS (no JSX, no DOM, props are Instance properties, React.Event/React.Change keys, useState returns two values, bindings for animation), mounting with ReactRoblox.createRoot from UIController, and showing server state such as coins or inventory from attributes. Use whenever you add or change a component, label, message, button, panel, HUD or menu, edit any file in src/client/UI or src/client/Hooks (even a one-line text, color or layout change), show server state to the player, or port a React web component to Roblox. Not for server-only changes that nothing on screen shows.
 ---
 
 # React-Lua UI

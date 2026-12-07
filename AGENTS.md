@@ -180,9 +180,9 @@ conventions.
 | `luau-style` | writing or reviewing any `.luau` file; type errors; JS habits that break in Luau |
 | `remote-security` | adding or changing a RemoteEvent/RemoteFunction, a purchase, a reward, anything a client can trigger |
 | `player-data` | touching `DataService`, ProfileStore, the data template, saving, migrations |
-| `react-lua-ui` | building or changing UI components, hooks, or how UI is mounted |
+| `react-lua-ui` | anything a player sees on screen: adding or changing a component, label, message, button, panel, HUD or menu; any file in `src/client/UI` or `src/client/Hooks`; showing coins or inventory |
 | `rojo-workflow` | adding files, folders, packages; sync problems; project.json, .meta.json, .model.json |
-| `roblox-performance` | lag, frame drops, network spikes, per-frame code, many parts or effects |
+| `roblox-performance` | lag, FPS drops, stutter; visual effects and particles; spinning or animated parts; any per-frame loop (Heartbeat, RenderStepped); many parts; frequent remote traffic |
 | `monetization` | anything bought with Robux: developer products, game passes, `ProcessReceipt`, Robux price labels |
 | `testing` | writing or running specs; proving a change works with a Studio playtest before calling it done |
 
