@@ -51,6 +51,13 @@ scripts keep start order predictable.
 { "ClassName": "Folder", "Children": [ { "Name": "Ping", "ClassName": "RemoteEvent" } ] }
 ```
 
+To place a part from a project or model file, set `CFrame`, never `Position`. Rojo drops
+`Position` without a warning, because place files don't store it, so the part ends up at the origin:
+
+```json
+"CFrame": { "CFrame": { "position": [0, 4, -12], "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } }
+```
+
 Rojo cannot live-sync every property (terrain, CSG, `MeshPart.MeshId`). Keep that content in
 Studio. Models exported from Studio (`.rbxm`) are gitignored everywhere except `assets/`.
 
