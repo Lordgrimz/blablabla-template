@@ -7,7 +7,7 @@ A Roblox game starter template for developers who want their code in git, their 
 
 - **Rojo** syncs files from this repo into Roblox Studio, so the place file holds no code of its own.
 - **Luau** in strict mode, type-checked by **luau-lsp**, formatted by **StyLua**, linted by **Selene**.
-- **Wally** is the package manager, like npm, with `wally.toml` and `wally.lock`.
+- **Wally** is the package manager. `wally.toml` is your `package.json`, `wally.lock` is your lockfile, and `Packages/` is your `node_modules`. There is no npm, because the game runs Luau, not Node. Wally is what Roblox game templates and most Luau libraries use.
 - **Rokit** pins the tool versions per repo, like `.nvmrc` but for every CLI. The pins are in `rokit.toml`.
 - **React-Lua** for UI, **ProfileStore** for saved player data, **Jest-Lua** for tests, and **GitHub Actions** CI.
 
