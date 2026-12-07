@@ -21,11 +21,12 @@ origin, because Rojo drops `Position`. Only a playtest caught it. Pick the proof
 
 ## Specs
 
-- Name a spec `Foo.spec.luau` and put it next to `Foo.luau` in `src/shared/`, like
-  `src/shared/Shop.spec.luau`.
-- The runner (`tests/init.server.luau`) searches only `ReplicatedStorage.Shared`, and
-  `src/shared/jest.config.luau` matches `**/*.spec`. A spec in `src/server/` or `src/client/`
-  never runs and reports nothing. The game build leaves specs out.
+- Name a spec `Foo.spec.luau` and put it next to `Foo.luau`: `src/shared/Shop.spec.luau`,
+  or `src/server/Util/RateLimiter.spec.luau` for a server-only module.
+- The runner (`tests/JestRunner.luau`) searches `ReplicatedStorage.Shared` and
+  `ServerScriptService.Server`; each has a `jest.config.luau` matching `**/*.spec`. A spec in
+  `src/client/` never runs and reports nothing. The game build leaves specs and
+  `jest.config.luau` out.
 
 ```lua
 --!strict
@@ -51,12 +52,26 @@ local expect = JestGlobals.expect
 `Shop.checkPurchase(coins, inventory, item)` in `src/shared/Shop.luau`; the service finds the
 profile, calls the rule and writes.
 
-1. Move the decision into a `src/shared/` function that takes plain values and returns a result.
+1. Move the decision into a function that takes plain values and returns a result: in
+   `src/shared/` if the client may read it, else in `src/server/Util/` (like
+   `PurchaseArgs.toItem`, the PurchaseItem argument check).
 2. Keep service reads, yields and writes in the service, which calls the function. Pass
    server-only values (`src/server/Config.luau`) in as arguments; never move them to shared.
-3. Spec the function. If the logic must stay in `src/server/`, say in your report it has no spec.
+3. Spec the function next to it. Inject what a spec cannot control, such as the clock
+   (`RateLimiter.new(max, window, clock)`).
 
 ## Running specs
+
+**On a Roblox server, no Studio.** `python scripts/test-cloud.py` builds `test.project.json`,
+saves it as an unpublished version of a private test place, runs `JestRunner` in an Open Cloud
+Luau execution task and prints the task logs. Exit 0 means every spec passed. It needs
+`ROBLOX_API_KEY` (scopes `universe-places:write`, `universe.place.luau-execution-session:read`
+and `:write`), `ROBLOX_UNIVERSE_ID` and `ROBLOX_TEST_PLACE_ID`; without them it exits 2 and says
+how to get each (README, "Run the tests on Roblox servers"). `--dry-run` builds and prints the
+requests only. CI's `cloud-tests` job runs it when the repo has those secrets. In a task, scripts
+in the place do not start, physics does not run, and the run stops after 5 minutes. There is no
+`debug.loadmodule`, so Jest loads modules with `loadstring`; `test.project.json` turns on
+`LoadStringEnabled` for that. Never turn it on in `default.project.json`.
 
 **By hand.** `rojo build test.project.json -o test.rbxl`, open `test.rbxl` in Studio, press Run
 (F8). Jest-Lua needs `debug.loadmodule`, so Studio needs `FFlagEnableLoadModule` set to `true`
@@ -74,7 +89,8 @@ profile, calls the rule and writes.
 ```lua
 local RS = game:GetService("ReplicatedStorage")
 local Jest = require(RS.DevPackages.Jest)
-local status, result = Jest.runCLI(RS.Shared, { ci = true }, { RS.Shared }):awaitStatus()
+local roots = { RS.Shared, game:GetService("ServerScriptService").Server }
+local status, result = Jest.runCLI(RS.Shared, { ci = true }, roots):awaitStatus()
 if status ~= "Resolved" then return `JEST ERROR: {result}` end
 local r = result.results
 return `suites failed={r.numFailedTestSuites} passed={r.numPassedTests} failed={r.numFailedTests}`
@@ -162,7 +178,7 @@ from December 2026 expose `list_roblox_skills` and `get_roblox_skill` `{"skill_n
 ## Checklist
 
 - [ ] Proof picked: spec for pure logic, playtest for behaviour, both when a feature has both
-- [ ] Spec is `src/shared/Foo.spec.luau` next to `Foo.luau`; covers boundaries and refusals
+- [ ] Spec is `Foo.spec.luau` next to `Foo.luau` (shared or server); covers boundaries and refusals
 - [ ] Specs returned `failed=0`, or the console showed `[Tests] All N test(s) passed`
 - [ ] Studio ran the latest code (Rojo connected and checked, or a fresh `rojo build`)
 - [ ] Playtest read real state (attributes, CFrames, text), polled for it, and acted as a player

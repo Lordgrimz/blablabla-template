@@ -1,26 +1,13 @@
 --!strict
--- Test runner (test.project.json only). Runs every *.spec module under
--- ReplicatedStorage.Shared with Jest-Lua and prints the results.
+-- Test runner script (test.project.json only). Runs when you press Run in Studio.
+-- The runner itself is JestRunner, which scripts/test-cloud.py also calls.
 -- Studio note: Jest-Lua needs debug.loadmodule, which Studio only allows with
 -- the FFlagEnableLoadModule fast flag set to true (see the jest-lua docs).
 
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local JestRunner = require(script.JestRunner)
 
-local Jest = require(ReplicatedStorage.DevPackages.Jest)
-
-local root = ReplicatedStorage.Shared
-
-local status, result = Jest.runCLI(root, {
-	verbose = false,
-	ci = false,
-}, { root }):awaitStatus()
-
-if status == "Rejected" then
-	error(`[Tests] Jest failed to run:\n{result}`, 0)
+local summary = JestRunner.run()
+if not summary.ok then
+	error(summary.message, 0)
 end
-
-local failed = result.results.numFailedTestSuites + result.results.numFailedTests
-if failed > 0 then
-	error(`[Tests] {result.results.numFailedTests} test(s) failed`, 0)
-end
-print(`[Tests] All {result.results.numPassedTests} test(s) passed`)
+print(summary.message)

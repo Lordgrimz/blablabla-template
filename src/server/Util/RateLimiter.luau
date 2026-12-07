@@ -16,11 +16,14 @@ type Window = {
 
 local RateLimiter = {}
 
-function RateLimiter.new(maxCalls: number, windowSeconds: number): RateLimiter
+-- `clock` returns the current time in seconds. It defaults to os.clock; specs pass a
+-- fake one to move time forward without waiting.
+function RateLimiter.new(maxCalls: number, windowSeconds: number, clock: (() -> number)?): RateLimiter
+	local getTime = clock or os.clock
 	local windows: { [Player]: Window } = {}
 
 	local function allow(player: Player): boolean
-		local now = os.clock()
+		local now = getTime()
 		local window = windows[player]
 		if window == nil or now - window.startedAt >= windowSeconds then
 			windows[player] = { startedAt = now, count = 1 }

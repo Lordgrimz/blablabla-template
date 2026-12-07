@@ -111,7 +111,7 @@ The same pattern as a service: create `src/client/Controllers/FooController.luau
 
 ## Tests (Jest-Lua)
 
-Specs are `*.spec.luau` files in `src/shared/`, next to the module they test, for example `src/shared/Shop.spec.luau`. The test runner only searches `ReplicatedStorage.Shared`, so a spec under `src/server/` or `src/client/` never runs. The game build leaves them out. `test.project.json` includes them plus Jest and a runner script.
+Specs are `*.spec.luau` files next to the module they test: `src/shared/Shop.spec.luau` for shared code, `src/server/Util/RateLimiter.spec.luau` for server-only code. The runner (`tests/JestRunner.luau`) searches `ReplicatedStorage.Shared` and `ServerScriptService.Server`, so a spec under `src/client/` never runs. The game build leaves specs and `jest.config.luau` files out. `test.project.json` includes them plus Jest and the runner.
 
 **One-time Studio flag.** Jest-Lua needs `debug.loadmodule`, which Studio only enables with a fast flag ([Jest-Lua getting started](https://jsdotlua.github.io/jest-lua/)). Create `ClientSettings/ClientAppSettings.json` next to the Studio executable:
 
@@ -134,6 +134,27 @@ rojo build test.project.json -o test.rbxl
 
 Open `test.rbxl` in Studio and press **Run** (F8). The Output window shows the results. To re-run the tests while you edit, run `rojo serve test.project.json --port 34873` and connect Rojo in `test.rbxl` to port 34873. The game server already uses 34872.
 
+### Run the tests on Roblox servers (CI)
+
+`scripts/test-cloud.py` (Python 3, no packages) builds `test.project.json`, saves it as an unpublished version of a private test place, runs the specs there with [Open Cloud Luau execution](https://create.roblox.com/docs/cloud/reference/features/luau-execution), prints the logs and exits 0 only when every spec passed. No Studio and no fast flag needed.
+
+1. **Make a private test place.** In Studio, create a new Baseplate and publish it as a new experience, for example "my-game tests". Keep it private. Never use your live game: every run saves a new version to this place. The test place needs `LoadStringEnabled`, and `test.project.json` sets it, so leave it off in your real game.
+2. **Create an API key.** [Creator Dashboard](https://create.roblox.com/dashboard/credentials) > Open Cloud > API Keys > Create API Key. Under Access Permissions add the test experience with:
+   - `universe-places`: **write** (save a place version),
+   - `universe.place.luau-execution-session`: **read** and **write** (run the task, read its logs).
+
+   For GitHub Actions, set Accepted IP Addresses to `0.0.0.0/0`.
+3. **Run it locally:**
+
+   ```sh
+   export ROBLOX_API_KEY=...         # PowerShell: $env:ROBLOX_API_KEY = "..."
+   export ROBLOX_UNIVERSE_ID=...     # Creator Dashboard: experience > ... > Copy Universe ID
+   export ROBLOX_TEST_PLACE_ID=...   # the number after /places/ in the place's dashboard URL
+   python scripts/test-cloud.py      # --dry-run builds the place and prints the requests only
+   ```
+
+4. **Run it in CI.** Add the same three values as repository secrets (Settings > Secrets and variables > Actions): `ROBLOX_API_KEY`, `ROBLOX_UNIVERSE_ID`, `ROBLOX_TEST_PLACE_ID`. The `cloud-tests` job in `.github/workflows/ci.yml` then runs on every push. Without them it skips with a notice.
+
 ## Checks (same as CI)
 
 One command runs the format, lint and type checks. `--fix` formats the code first:
@@ -153,7 +174,7 @@ luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=@rob
 rojo build default.project.json -o build.rbxl
 ```
 
-`globalTypes.d.luau` holds the Roblox API types. The setup script downloads it for the luau-lsp version pinned in `rokit.toml`, at the permission level game scripts run with (`globalTypes.None.d.luau`, the same level the editor uses). It is gitignored; after you bump luau-lsp in `rokit.toml`, run the setup script again. `.github/workflows/ci.yml` runs all of these on every push and pull request.
+`globalTypes.d.luau` holds the Roblox API types. The setup script downloads it for the luau-lsp version pinned in `rokit.toml`, at the permission level game scripts run with (`globalTypes.None.d.luau`, the same level the editor uses). It is gitignored; after you bump luau-lsp in `rokit.toml`, run the setup script again. `.github/workflows/ci.yml` runs all of these on every push and pull request. It also runs the specs on Roblox servers (see [Tests](#run-the-tests-on-roblox-servers-ci)) and a `fresh-setup` job that follows [First-time setup](#first-time-setup) on clean Windows, macOS and Linux machines.
 
 `.vscode/settings.json` turns on `luau-lsp.diagnostics.strictDatamodelTypes`, and the editor and CI both read that file. Without it, luau-lsp types `game`, `workspace` and everything from `game:GetService(...)` as `any` when it reports errors, so a typo such as `Players.PlayerAddedd` would pass.
 

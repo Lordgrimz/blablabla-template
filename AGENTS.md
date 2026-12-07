@@ -40,6 +40,7 @@ stylua --check src tests                             # format check (drop --chec
 selene src tests                                     # lint
 luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=@roblox=globalTypes.d.luau --settings=.vscode/settings.json --base-luaurc=.luaurc --ignore="Packages/**" --ignore="ServerPackages/**" --ignore="DevPackages/**" --ignore="**/_Index/**" src tests
 rojo build default.project.json -o build.rbxl        # build a place file
+python scripts/test-cloud.py                         # run the specs on a Roblox server (needs ROBLOX_* env vars; --dry-run sends nothing)
 bash scripts/dev.sh --background                     # setup if needed, Studio plugin, rojo serve (runs on its own, see below)
 ```
 
@@ -61,11 +62,17 @@ bash scripts/dev.sh --background                     # setup if needed, Studio p
   CI reads the same file through `--settings`.
 - luau-lsp is pinned at 1.70.1 on the old type solver. The next release defaults `analyze` to
   the new solver, which this code does not pass yet. Do not bump it as a drive-by change.
-- `.github/workflows/ci.yml` runs format, lint, typecheck and build on every push.
+- `.github/workflows/ci.yml` runs format, lint, typecheck and build on every push. Its
+  `cloud-tests` job runs the specs on Roblox when the repo has the `ROBLOX_API_KEY`,
+  `ROBLOX_UNIVERSE_ID` and `ROBLOX_TEST_PLACE_ID` secrets, and skips otherwise. Its
+  `fresh-setup` job runs README's first-time setup on clean Windows, macOS and Linux runners.
 
 Tests: `rojo build test.project.json -o test.rbxl`, open `test.rbxl` in Studio, press Run.
-The TestRunner script prints Jest results to the Output window. Specs go in `src/shared/`, next to
-the module they test: the runner only searches `ReplicatedStorage.Shared`.
+The TestRunner script prints Jest results to the Output window. Without Studio,
+`python scripts/test-cloud.py` runs the same runner (`tests/JestRunner.luau`) on a Roblox server.
+A spec goes next to the module it tests: `src/shared/` for shared modules, `src/server/` for
+server-only ones (never move a server module to shared to test it). The runner searches
+`ReplicatedStorage.Shared` and `ServerScriptService.Server`; each has a `jest.config.luau`.
 
 Before you call a change done: `bash scripts/check.sh --fix` passes, and the change was
 exercised in Studio (or by a spec, for pure logic). The `testing` skill shows how, including

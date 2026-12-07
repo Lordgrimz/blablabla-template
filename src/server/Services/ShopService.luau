@@ -7,20 +7,16 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(script.Parent.Parent.Config)
 local DataService = require(script.Parent.DataService)
+local PurchaseArgs = require(script.Parent.Parent.Util.PurchaseArgs)
 local RateLimiter = require(script.Parent.Parent.Util.RateLimiter)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
-local Shop = require(ReplicatedStorage.Shared.Shop)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Types = require(ReplicatedStorage.Shared.Types)
-local t = require(ReplicatedStorage.Packages.t)
 
 type PurchaseResult = Types.PurchaseResult
 
-local MAX_ITEM_ID_LENGTH = 50
-
 local trove = Trove.new()
 local limiter = RateLimiter.new(Config.PURCHASE_MAX_CALLS, Config.PURCHASE_WINDOW_SECONDS)
-local isItemId = t.string
 
 local ShopService = {}
 
@@ -30,10 +26,7 @@ local function purchaseItem(player: Player, itemId: unknown): PurchaseResult
 	if not limiter.allow(player) then
 		return { ok = false, reason = "RateLimited" }
 	end
-	if not isItemId(itemId) or #(itemId :: string) > MAX_ITEM_ID_LENGTH then
-		return { ok = false, reason = "InvalidItem" }
-	end
-	local item = Shop.getItem(itemId :: string) -- the server catalog, not client data
+	local item = PurchaseArgs.toItem(itemId) -- type, length and catalog checks
 	if item == nil then
 		return { ok = false, reason = "InvalidItem" }
 	end
