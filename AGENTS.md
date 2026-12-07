@@ -40,8 +40,16 @@ stylua --check src tests                             # format check (drop --chec
 selene src tests                                     # lint
 luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=@roblox=globalTypes.d.luau --settings=.vscode/settings.json --base-luaurc=.luaurc --ignore="Packages/**" --ignore="ServerPackages/**" --ignore="DevPackages/**" --ignore="**/_Index/**" src tests
 rojo build default.project.json -o build.rbxl        # build a place file
-rojo serve                                           # live-sync into Studio (connect with the Rojo plugin)
+bash scripts/dev.sh --background                     # setup if needed, Studio plugin, rojo serve (runs on its own, see below)
 ```
+
+- `rojo serve` starts on its own. When the folder opens, VS Code runs `scripts/dev.*`
+  (`.vscode/tasks.json`). When a Claude Code session starts, the SessionStart hook runs
+  `bash scripts/dev.sh --background`. The script is idempotent: it reruns setup when
+  packages are missing or `wally.lock` changed, reinstalls the Rojo Studio plugin when the
+  Rojo version changes, and serves on `127.0.0.1:34872` unless this project is already
+  served. Do not start a second `rojo serve`. To restart it, stop the `rojo` processes and
+  run the script again.
 
 - The sourcemap is built from `test.project.json`, a superset of the game tree that also
   covers specs, `tests/` and `DevPackages/`. The editor's luau-lsp uses the same tree.

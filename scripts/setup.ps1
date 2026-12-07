@@ -24,4 +24,4 @@ foreach ($dir in "Packages", "ServerPackages", "DevPackages") {
 $lspVersion = (Select-String -Path rokit.toml -Pattern '^luau-lsp = ".*@(.*)"$').Matches[0].Groups[1].Value
 Invoke-WebRequest -UseBasicParsing -OutFile globalTypes.d.luau -Uri "https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/$lspVersion/scripts/globalTypes.None.d.luau"
 
-Write-Host "Setup done. Open the folder in VS Code and run: rojo serve"
+Write-Host "Setup done. scripts/dev.ps1 starts rojo serve (VS Code runs it when the folder opens)."

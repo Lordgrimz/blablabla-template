@@ -20,4 +20,4 @@ done
 lsp_version="$(sed -n 's/^luau-lsp = ".*@\(.*\)"$/\1/p' rokit.toml)"
 curl -fsSL -o globalTypes.d.luau "https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/$lsp_version/scripts/globalTypes.None.d.luau"
 
-echo "Setup done. Open the folder in VS Code and run: rojo serve"
+echo "Setup done. scripts/dev.sh starts rojo serve (VS Code runs it when the folder opens)."

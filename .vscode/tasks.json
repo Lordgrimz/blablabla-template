@@ -1,0 +1,20 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Dev loop: setup, Studio plugin, rojo serve",
+			"detail": "Runs when the folder opens. Safe to rerun.",
+			"type": "process",
+			"command": "bash",
+			"args": ["scripts/dev.sh"],
+			"windows": {
+				"command": "powershell.exe",
+				"args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/dev.ps1"]
+			},
+			"isBackground": true,
+			"problemMatcher": [],
+			"presentation": { "reveal": "silent", "panel": "dedicated", "showReuseMessage": false },
+			"runOptions": { "runOn": "folderOpen" }
+		}
+	]
+}

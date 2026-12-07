@@ -25,7 +25,7 @@ Click **Use this template** at the top of this page, or with the GitHub CLI:
 gh repo create my-game --template Lordgrimz/blablabla-template --private --clone
 ```
 
-Then follow [First-time setup](#first-time-setup).
+Then give the game its own name: change `"name"` in `default.project.json`. Rojo identifies a project by that name, so two games that share it look like the same project to Rojo. Then follow [First-time setup](#first-time-setup).
 
 ## Prerequisites
 
@@ -34,33 +34,33 @@ Then follow [First-time setup](#first-time-setup).
 | Roblox Studio | <https://create.roblox.com> |
 | Rokit | <https://github.com/rojo-rbx/rokit> (installs rojo, wally, stylua, selene, luau-lsp for you) |
 | VS Code | <https://code.visualstudio.com> |
-| Rojo Studio plugin | After setup, run `rojo plugin install` once (Studio must be closed). |
+| Rojo Studio plugin | Nothing to do. The dev loop installs it and keeps it at the Rojo version in `rokit.toml`. |
 
 ## First-time setup
 
 ```powershell
 git clone <your-repo-url>
 cd <your-repo>
-./scripts/setup.ps1      # PowerShell
-# or: bash scripts/setup.sh  (Git Bash, macOS, Linux)
-rojo plugin install      # once per machine
 code .
 ```
 
-The setup script runs `rokit install`, `wally install`, generates `sourcemap.json`, and runs `wally-package-types` so the editor can see package types. Rokit asks you to trust each tool the first time; answer yes.
-
-When VS Code opens, accept the prompt to install the recommended extensions: Luau Language Server, StyLua, Selene, and Rojo.
-
-Run the setup script again whenever `rokit.toml` or `wally.toml` changes after a pull.
+1. When VS Code asks whether to allow automatic tasks in this folder, choose **Allow**. Also install the recommended extensions it offers: Luau Language Server, StyLua, Selene and Rojo.
+2. The **Dev loop** task then runs `scripts/dev.ps1` (Windows) or `scripts/dev.sh`, and you can watch it in the Terminal panel. The first run installs the tools and packages (`scripts/setup.*`) and the Rojo Studio plugin, then starts `rojo serve`. If Rokit asks you to trust a tool, answer yes.
+3. Once per machine, in Studio: open the **Rojo** panel, open its settings, and turn on **Auto Reconnect**.
 
 ## Daily loop
 
-1. In a terminal at the repo root, run `rojo serve`. This works like a dev server.
-2. Open your place in Studio (or a new Baseplate). In the **Plugins** tab, open **Rojo** and click **Connect**.
-3. Edit `.luau` files in VS Code. Saving formats the file and Rojo pushes it into Studio right away.
-4. Press **Play** in Studio to test. Use **Test > Clients and Servers** to run several players.
+Nothing to start by hand:
 
-Rojo only syncs the folders listed in `default.project.json`. Anything else in the place is untouched.
+- **Opening the folder in VS Code** runs the dev loop. It runs setup again if `wally.lock` changed or packages are missing, updates the Studio plugin if Rojo's version changed, and starts `rojo serve` if it isn't running.
+- **Starting a Claude Code session** runs the same script through the SessionStart hook in `.claude/settings.json`. The server keeps running in the background and logs to `rojo-serve.log`.
+- **Opening your published place in Studio** connects to Rojo by itself, after you have connected it once. For a local file or a new Baseplate, Rojo pops up "Project is serving... Connect?" within 30 seconds; click **Connect**.
+
+Then edit `.luau` files in VS Code. Saving formats the file, and Rojo pushes it into Studio right away. Press **Play** in Studio to test, or use **Test > Clients and Servers** to run several players.
+
+The first time a session connects, Rojo asks you to confirm only if Studio differs from your files, for example when someone edited a script in Studio. Accepting makes Studio match the files.
+
+Rojo only syncs the folders listed in `default.project.json`. Anything else in the place is untouched. To run the dev loop yourself: `./scripts/dev.ps1` or `bash scripts/dev.sh`.
 
 ## Folder map
 
@@ -132,7 +132,7 @@ Studio updates replace the version folder, so add the file again after an update
 rojo build test.project.json -o test.rbxl
 ```
 
-Open `test.rbxl` in Studio and press **Run** (F8). The Output window shows the results. You can also `rojo serve test.project.json` and connect, to re-run tests while you edit.
+Open `test.rbxl` in Studio and press **Run** (F8). The Output window shows the results. To re-run the tests while you edit, run `rojo serve test.project.json --port 34873` and connect Rojo in `test.rbxl` to port 34873. The game server already uses 34872.
 
 ## Checks (same as CI)
 
