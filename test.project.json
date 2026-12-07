@@ -1,5 +1,5 @@
 {
-	"name": "blablabla-template-tests",
+	"name": "roblox-game-template-tests",
 	"tree": {
 		"$className": "DataModel",
 		"ReplicatedStorage": {

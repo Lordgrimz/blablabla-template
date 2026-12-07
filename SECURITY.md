@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please report security problems privately through GitHub: open the **Security** tab of this repository and choose **Report a vulnerability** ([direct link](https://github.com/Lordgrimz/blablabla-template/security/advisories/new)). Do not open a public issue.
+Please report security problems privately through GitHub: open the **Security** tab of this repository and choose **Report a vulnerability** ([direct link](https://github.com/Lordgrimz/roblox-game-template/security/advisories/new)). Do not open a public issue.
 
 Include what an exploiter can do, the steps or code to reproduce it, and the file and line involved if you know them. You can expect a first reply within 7 days.
 

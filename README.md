@@ -1,6 +1,6 @@
 # Roblox Game Template: Rojo, Luau, Wally, React-Lua and ProfileStore
 
-[![CI](https://github.com/Lordgrimz/blablabla-template/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgrimz/blablabla-template/actions/workflows/ci.yml)
+[![CI](https://github.com/Lordgrimz/roblox-game-template/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgrimz/roblox-game-template/actions/workflows/ci.yml)
 [![License: MIT-0](https://img.shields.io/badge/license-MIT--0-blue.svg)](LICENSE)
 
 A Roblox game starter template for developers who want their code in git, their editor in VS Code and their checks in CI. It uses the community-standard Roblox toolchain:
@@ -22,7 +22,7 @@ Coming from web development? [docs/web-dev-mental-model.md](docs/web-dev-mental-
 Click **Use this template** at the top of this page, or with the GitHub CLI:
 
 ```sh
-gh repo create my-game --template Lordgrimz/blablabla-template --private --clone
+gh repo create my-game --template Lordgrimz/roblox-game-template --private --clone
 ```
 
 Then give the game its own name: change `"name"` in `default.project.json`. Rojo identifies a project by that name, so two games that share it look like the same project to Rojo. Then follow [First-time setup](#first-time-setup).
