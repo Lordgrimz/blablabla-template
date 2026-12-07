@@ -13,7 +13,7 @@ A Roblox game starter template for developers who want their code in git, their 
 
 It ships one working feature end to end: a shop with server-side purchase validation, saved coins (ProfileStore), and React-Lua UI. The server code follows Roblox's security guidance: every remote argument is validated, purchases are rate-limited, and the client never decides prices or balances.
 
-**Ready for AI coding agents.** `AGENTS.md` and six skills in `.claude/skills/` teach Claude Code, Codex and Cursor this repo's rules: server authority, remote validation, data migrations and React-Lua UI. Read `AGENTS.md` before adding code.
+**Ready for AI coding agents.** `AGENTS.md` and eight skills in `.claude/skills/` teach Claude Code, Codex and Cursor this repo's rules: server authority, remote validation, data migrations, React-Lua UI, Robux purchases, and proving a change works with specs and Studio playtests. Read `AGENTS.md` before adding code.
 
 Coming from web development? [docs/web-dev-mental-model.md](docs/web-dev-mental-model.md) maps Laravel, Nest, React and databases to their Roblox equivalents.
 
@@ -111,7 +111,7 @@ The same pattern as a service: create `src/client/Controllers/FooController.luau
 
 ## Tests (Jest-Lua)
 
-Specs are `*.spec.luau` files next to the code they test, for example `src/shared/Shop.spec.luau`. The game build leaves them out. `test.project.json` includes them plus Jest and a runner script.
+Specs are `*.spec.luau` files in `src/shared/`, next to the module they test, for example `src/shared/Shop.spec.luau`. The test runner only searches `ReplicatedStorage.Shared`, so a spec under `src/server/` or `src/client/` never runs. The game build leaves them out. `test.project.json` includes them plus Jest and a runner script.
 
 **One-time Studio flag.** Jest-Lua needs `debug.loadmodule`, which Studio only enables with a fast flag ([Jest-Lua getting started](https://jsdotlua.github.io/jest-lua/)). Create `ClientSettings/ClientAppSettings.json` next to the Studio executable:
 

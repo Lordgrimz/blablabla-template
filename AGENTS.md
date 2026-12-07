@@ -64,10 +64,12 @@ bash scripts/dev.sh --background                     # setup if needed, Studio p
 - `.github/workflows/ci.yml` runs format, lint, typecheck and build on every push.
 
 Tests: `rojo build test.project.json -o test.rbxl`, open `test.rbxl` in Studio, press Run.
-The TestRunner script prints Jest results to the Output window.
+The TestRunner script prints Jest results to the Output window. Specs go in `src/shared/`, next to
+the module they test: the runner only searches `ReplicatedStorage.Shared`.
 
 Before you call a change done: `bash scripts/check.sh --fix` passes, and the change was
-exercised in Studio (or by a spec, for pure logic). In Claude Code, a Stop hook
+exercised in Studio (or by a spec, for pure logic). The `testing` skill shows how, including
+driving a playtest through the Studio MCP server. In Claude Code, a Stop hook
 (`.claude/settings.json`) runs that script when you finish a turn that changed `src/` or
 `tests/` and hands you any failure to fix.
 
@@ -157,6 +159,13 @@ The older `Roblox/studio-rust-mcp-server` repo was archived in April 2026; do no
 When the MCP server is connected, still make code changes on disk. Use Studio tools to inspect
 the place, playtest and read logs.
 
+The server also serves Roblox's official skills: 14 in December 2026, including `rbx-unit-test`,
+`rbx-debug`, `rbx-perf-profiling`, `rbx-network-simulator`, `rbx-device-simulator-lua`,
+`rbx-instrument-analytics`, `rbx-configs-experimentation` and `rbx-open-cloud-usage`. List them
+with `list_roblox_skills` and load one with `get_roblox_skill` (Roblox's docs call the tool
+`skill`). Where one overlaps a skill below, follow both, and this repo's skill wins on layout and
+conventions.
+
 ## Skills (`.claude/skills/`)
 
 | Skill | Use when |
@@ -167,5 +176,7 @@ the place, playtest and read logs.
 | `react-lua-ui` | building or changing UI components, hooks, or how UI is mounted |
 | `rojo-workflow` | adding files, folders, packages; sync problems; project.json, .meta.json, .model.json |
 | `roblox-performance` | lag, frame drops, network spikes, per-frame code, many parts or effects |
+| `monetization` | anything bought with Robux: developer products, game passes, `ProcessReceipt`, Robux price labels |
+| `testing` | writing or running specs; proving a change works with a Studio playtest before calling it done |
 
 `docs/web-dev-mental-model.md` maps web concepts to Roblox for readers coming from web work.
