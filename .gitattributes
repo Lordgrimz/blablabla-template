@@ -1,0 +1,10 @@
+# Normalize line endings to LF in the repo and working tree.
+* text=auto eol=lf
+*.luau text eol=lf
+*.lua text eol=lf
+*.json text eol=lf
+.luaurc text eol=lf
+
+# Roblox binary files
+*.rbxl binary
+*.rbxm binary

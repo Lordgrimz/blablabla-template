@@ -1,0 +1,160 @@
+# AGENTS.md
+
+Operating manual for any agent (Claude Code, Codex, Cursor) and any human working in this repo.
+
+## Stack
+
+A Roblox game written in Luau and kept in git. Rojo maps the `src/` folders into the Roblox
+DataModel (the game's instance tree) and live-syncs them into Studio. Rokit pins the tool
+versions (`rokit.toml`). Wally installs packages (`wally.toml`). StyLua formats, selene lints,
+luau-lsp type-checks. UI is React-Lua. Player data is ProfileStore. Tests are Jest-Lua and run
+inside Roblox. There is no game framework: a small loader starts services and controllers.
+
+## Folder map
+
+| Path | Runs on | Lands in the DataModel as |
+|---|---|---|
+| `src/server/` | server only | `ServerScriptService.Server` (Script, from `init.server.luau`) |
+| `src/server/Services/` | server only | one ModuleScript per `XService` |
+| `src/client/` | each player's device | `StarterPlayer.StarterPlayerScripts.Client` (LocalScript, from `init.client.luau`) |
+| `src/client/Controllers/` | client | one ModuleScript per `XController` |
+| `src/client/UI/` | client | React-Lua components |
+| `src/shared/` | both | `ReplicatedStorage.Shared` (clients can read every byte) |
+| `Packages/` | both | `ReplicatedStorage.Packages` (Wally, shared realm) |
+| `ServerPackages/` | server only | `ServerStorage.ServerPackages` (Wally, server realm) |
+| `DevPackages/` | tests only | `ReplicatedStorage.DevPackages` (in `test.project.json` only) |
+| `tests/` | tests only | `ServerScriptService.TestRunner` (runs Jest) |
+
+Key shared modules: `Remotes.luau` (the one list of remote names), `Loader.luau` (the
+Init/Start loader), `Shop.luau` (pure shop logic, tested by `Shop.spec.luau`). Server-only
+constants such as rate limits live in `src/server/Config.luau`, where clients cannot read them.
+`*.spec.luau` files are excluded from the game build.
+
+## Commands (run from the repo root)
+
+```
+scripts/setup.ps1   (or: bash scripts/setup.sh)  # rokit install, wally install, sourcemap, package types, API types
+rojo sourcemap test.project.json -o sourcemap.json   # after adding/moving/renaming files
+stylua --check src tests                             # format check (drop --check to fix)
+selene src tests                                     # lint
+luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=@roblox=globalTypes.d.luau --settings=.vscode/settings.json --base-luaurc=.luaurc --ignore="Packages/**" --ignore="ServerPackages/**" --ignore="DevPackages/**" --ignore="**/_Index/**" src tests
+rojo build default.project.json -o build.rbxl        # build a place file
+rojo serve                                           # live-sync into Studio (connect with the Rojo plugin)
+```
+
+- The sourcemap is built from `test.project.json`, a superset of the game tree that also
+  covers specs, `tests/` and `DevPackages/`. The editor's luau-lsp uses the same tree.
+- `globalTypes.d.luau` (Roblox API types, gitignored) is downloaded by the setup script:
+  `globalTypes.None.d.luau` (game-script permissions, as in the editor) from the luau-lsp
+  version pinned in `rokit.toml`. Re-run setup after bumping luau-lsp.
+- `.vscode/settings.json` turns on `luau-lsp.diagnostics.strictDatamodelTypes`, so values from
+  `game:GetService(...)`, `game` and `workspace` are type-checked (luau-lsp's default is `any`).
+  CI reads the same file through `--settings`.
+- luau-lsp is pinned at 1.70.1 on the old type solver. The next release defaults `analyze` to
+  the new solver, which this code does not pass yet. Do not bump it as a drive-by change.
+- `.github/workflows/ci.yml` runs format, lint, typecheck and build on every push.
+
+Tests: `rojo build test.project.json -o test.rbxl`, open `test.rbxl` in Studio, press Run.
+The TestRunner script prints Jest results to the Output window.
+
+Before you call a change done: stylua, selene and luau-lsp pass with no new warnings, and the
+change was exercised in Studio (or by a spec, for pure logic).
+
+## Hard rules
+
+1. **The server is the authority.** The client sends intent ("buy item X"), never results
+   ("I now have 500 coins"). Prices, damage, cooldowns and rewards come from server code.
+2. **Validate every remote argument** on the server with `t`, cap its size, and rate-limit
+   per player. Never call `RemoteFunction:InvokeClient`. See `remote-security`.
+3. **Every file starts with `--!strict`.** Do not silence errors with `:: any` unless the
+   value really is dynamic (a `require` of a runtime instance, for example). Comment why.
+4. **Use `task.*`**: `task.wait`, `task.spawn`, `task.defer`, `task.delay`. Never `wait`,
+   `spawn` or `delay`.
+5. **Clean up with Trove.** Every connection, instance or thread with a lifetime goes into a
+   Trove that is cleaned when the owner (player, round, UI) goes away.
+6. **`Init` never yields.** No `WaitForChild`, no DataStore calls, no `task.wait` in `Init`.
+   Put that in `Start`.
+7. **Instance requires only**: `require(ReplicatedStorage.Shared.Shop)`, not string paths.
+8. **Never commit** `Packages/`, `ServerPackages/`, `DevPackages/`, `sourcemap.json` or
+   built `.rbxl` files. They are generated.
+9. **Regenerate the sourcemap** after adding, moving or renaming any file, or luau-lsp
+   will not resolve the new require.
+10. **Nothing secret in `src/shared/` or `Packages/`.** Clients download all of it.
+
+## How to add things
+
+**A service** (server): create `src/server/Services/FooService.luau` returning a table with
+optional `Init(self)` and `Start(self)`. The loader finds it; no registration. Other
+services may be called from `Start`, because every `Init` has run by then.
+
+```lua
+--!strict
+local FooService = {}
+
+function FooService:Init()
+	-- build state; do not yield
+end
+
+function FooService:Start()
+	-- connect events, start loops
+end
+
+return FooService
+```
+
+**A controller** (client): same shape in `src/client/Controllers/FooController.luau`.
+
+**A remote**: add the name to `src/shared/Remotes.luau` (the type and the list). The server
+creates it at startup; the client gets it through the same module. Write the server handler
+in the owning service with validation and a rate limit before any logic.
+
+**A package**: add it to the right section of `wally.toml` (`[dependencies]` for shared,
+`[server-dependencies]` for server-only, `[dev-dependencies]` for tests), then run
+`wally install` and the setup script (it regenerates the sourcemap and package types). Require it
+from `ReplicatedStorage.Packages.Name` or `ServerStorage.ServerPackages.Name`.
+
+**UI**: a component in `src/client/UI/`, mounted by `UIController`. See `react-lua-ui`.
+
+## Studio versus git
+
+Git holds code and anything Rojo maps (`src/`, project files, configs). Studio (the published
+place on Roblox) holds the world: terrain, parts, meshes, lighting, sounds, imported assets.
+Save the place in Studio and publish from Studio. Rojo only touches the paths named in
+`default.project.json`; a Studio-only child inside a Rojo-mapped folder (such as
+`ReplicatedStorage.Shared`) is deleted on sync. Put Studio-made content outside those folders.
+To keep a model in git, save it from Studio as `.rbxm` into `assets/` (the only place `.rbxm`
+is not gitignored) and map it with `$path` if the game needs it synced.
+
+Edit scripts on disk, never in Studio. Studio edits to synced scripts are overwritten.
+
+## Optional: let the agent see and drive Studio (Roblox Studio MCP server)
+
+Roblox Studio ships a built-in MCP server (docs: https://create.roblox.com/docs/studio/mcp).
+It lets an agent read the open place, run Luau, start a playtest and read the Output. Opt in:
+
+1. In Studio: open Assistant, click `...`, choose Manage MCP Servers, turn on
+   "Enable Studio as MCP server".
+2. Connect Claude Code, either with Studio's Quick connect (Assistant Settings, MCP Servers)
+   or on Windows with:
+   `claude mcp add roblox-studio -- cmd.exe /c %LOCALAPPDATA%\Roblox\mcp.bat`
+   (macOS command: `/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP`).
+3. Restart Studio and Claude Code.
+
+It can modify the open place, so connect only clients you trust. This repo ships no `.mcp.json`.
+The older `Roblox/studio-rust-mcp-server` repo was archived in April 2026; do not use it.
+
+When the MCP server is connected, still make code changes on disk. Use Studio tools to inspect
+the place, playtest and read logs.
+
+## Skills (`.claude/skills/`)
+
+| Skill | Use when |
+|---|---|
+| `luau-style` | writing or reviewing any `.luau` file; type errors; JS habits that break in Luau |
+| `remote-security` | adding or changing a RemoteEvent/RemoteFunction, a purchase, a reward, anything a client can trigger |
+| `player-data` | touching `DataService`, ProfileStore, the data template, saving, migrations |
+| `react-lua-ui` | building or changing UI components, hooks, or how UI is mounted |
+| `rojo-workflow` | adding files, folders, packages; sync problems; project.json, .meta.json, .model.json |
+| `roblox-performance` | lag, frame drops, network spikes, per-frame code, many parts or effects |
+
+`docs/web-dev-mental-model.md` maps web concepts to Roblox for readers coming from web work.

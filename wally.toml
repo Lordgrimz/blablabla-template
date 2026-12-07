@@ -1,0 +1,29 @@
+[package]
+name = "blablabla/blablabla-template"
+version = "0.1.0"
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "shared"
+private = true
+
+# Where packages live in the game tree, so server packages can find shared ones.
+[place]
+shared-packages = "game.ReplicatedStorage.Packages"
+server-packages = "game.ServerStorage.ServerPackages"
+
+# Shared realm -> Packages/ -> ReplicatedStorage.Packages (server and client)
+[dependencies]
+React = "jsdotlua/react@17.2.1"
+ReactRoblox = "jsdotlua/react-roblox@17.2.1"
+Trove = "sleitnick/trove@1.8.0"
+Signal = "sleitnick/signal@2.0.3"
+Promise = "evaera/promise@4.0.0"
+t = "osyrisrblx/t@3.1.1"
+
+# Server realm -> ServerPackages/ -> ServerStorage.ServerPackages (never sent to clients)
+[server-dependencies]
+ProfileStore = "lm-loleris/profilestore@1.0.3"
+
+# Dev realm -> DevPackages/ -> ReplicatedStorage.DevPackages (test.project.json only)
+[dev-dependencies]
+Jest = "jsdotlua/jest@3.10.0"
+JestGlobals = "jsdotlua/jest-globals@3.10.0"
