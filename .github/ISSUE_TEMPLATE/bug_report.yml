@@ -1,0 +1,35 @@
+name: Bug report
+description: Something in the template is broken or wrong.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: For security problems, do not use this form. Follow SECURITY.md instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run ./scripts/setup.ps1
+        2. rojo serve and connect from Studio
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error output
+      description: Paste the error from the terminal, CI or the Studio Output window.
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Environment
+      placeholder: Windows 11, Studio version 0.700, commit abc1234

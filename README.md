@@ -1,15 +1,31 @@
-# blablabla-template
+# Roblox Game Template: Rojo, Luau, Wally, React-Lua and ProfileStore
 
-A Roblox game starter that keeps all code in git and edits it in VS Code. It uses the common community stack:
+[![CI](https://github.com/Lordgrimz/blablabla-template/actions/workflows/ci.yml/badge.svg)](https://github.com/Lordgrimz/blablabla-template/actions/workflows/ci.yml)
+[![License: MIT-0](https://img.shields.io/badge/license-MIT--0-blue.svg)](LICENSE)
+
+A Roblox game starter template for developers who want their code in git, their editor in VS Code and their checks in CI. It uses the community-standard Roblox toolchain:
 
 - **Rojo** syncs files from this repo into Roblox Studio, so the place file holds no code of its own.
 - **Luau** in strict mode, type-checked by **luau-lsp**, formatted by **StyLua**, linted by **Selene**.
 - **Wally** is the package manager, like npm, with `wally.toml` and `wally.lock`.
 - **Rokit** pins the tool versions per repo, like `.nvmrc` but for every CLI. The pins are in `rokit.toml`.
+- **React-Lua** for UI, **ProfileStore** for saved player data, **Jest-Lua** for tests, and **GitHub Actions** CI.
 
-It ships one working feature end to end: a shop with server-side purchase validation, saved coins (ProfileStore), and React-Lua UI.
+It ships one working feature end to end: a shop with server-side purchase validation, saved coins (ProfileStore), and React-Lua UI. The server code follows Roblox's security guidance: every remote argument is validated, purchases are rate-limited, and the client never decides prices or balances.
 
-Conventions for humans and AI agents live in `AGENTS.md`, and the agent skills live in `.claude/skills/`. Read `AGENTS.md` before adding code.
+**Ready for AI coding agents.** `AGENTS.md` and six skills in `.claude/skills/` teach Claude Code, Codex and Cursor this repo's rules: server authority, remote validation, data migrations and React-Lua UI. Read `AGENTS.md` before adding code.
+
+Coming from web development? [docs/web-dev-mental-model.md](docs/web-dev-mental-model.md) maps Laravel, Nest, React and databases to their Roblox equivalents.
+
+## Use this template
+
+Click **Use this template** at the top of this page, or with the GitHub CLI:
+
+```sh
+gh repo create my-game --template Lordgrimz/blablabla-template --private --clone
+```
+
+Then follow [First-time setup](#first-time-setup).
 
 ## Prerequisites
 
@@ -24,7 +40,7 @@ Conventions for humans and AI agents live in `AGENTS.md`, and the agent skills l
 
 ```powershell
 git clone <your-repo-url>
-cd blablabla-template
+cd <your-repo>
 ./scripts/setup.ps1      # PowerShell
 # or: bash scripts/setup.sh  (Git Bash, macOS, Linux)
 rojo plugin install      # once per machine
@@ -144,3 +160,11 @@ The sourcemap is generated from `test.project.json` because that tree also conta
 ## Publishing
 
 In Studio, with Rojo connected so the latest code is synced, use **File > Publish to Roblox**. Publishing uploads the whole place, including the synced code.
+
+## Contributing
+
+Bug reports and improvements are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), and report security problems privately as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT-0](LICENSE) (MIT No Attribution). Use the template for any game, commercial or not, without keeping a copyright notice. Packages that Wally installs keep their own licenses.
