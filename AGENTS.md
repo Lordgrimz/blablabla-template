@@ -34,6 +34,7 @@ constants such as rate limits live in `src/server/Config.luau`, where clients ca
 
 ```
 scripts/setup.ps1   (or: bash scripts/setup.sh)  # rokit install, wally install, sourcemap, package types, API types
+bash scripts/check.sh --fix                          # format, then sourcemap + lint + typecheck (all of the below)
 rojo sourcemap test.project.json -o sourcemap.json   # after adding/moving/renaming files
 stylua --check src tests                             # format check (drop --check to fix)
 selene src tests                                     # lint
@@ -57,8 +58,10 @@ rojo serve                                           # live-sync into Studio (co
 Tests: `rojo build test.project.json -o test.rbxl`, open `test.rbxl` in Studio, press Run.
 The TestRunner script prints Jest results to the Output window.
 
-Before you call a change done: stylua, selene and luau-lsp pass with no new warnings, and the
-change was exercised in Studio (or by a spec, for pure logic).
+Before you call a change done: `bash scripts/check.sh --fix` passes, and the change was
+exercised in Studio (or by a spec, for pure logic). In Claude Code, a Stop hook
+(`.claude/settings.json`) runs that script when you finish a turn that changed `src/` or
+`tests/` and hands you any failure to fix.
 
 ## Hard rules
 

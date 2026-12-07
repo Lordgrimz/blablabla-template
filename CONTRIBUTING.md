@@ -25,14 +25,13 @@ Follow [First-time setup](README.md#first-time-setup) in the README. In short:
 
 ## Checks
 
-Run these before you open a pull request. CI runs the same commands:
+Run this before you open a pull request. It runs the same format, lint and type checks as CI:
 
 ```sh
-stylua --check src tests
-selene src tests
-luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=@roblox=globalTypes.d.luau --settings=.vscode/settings.json --base-luaurc=.luaurc --ignore="Packages/**" --ignore="ServerPackages/**" --ignore="DevPackages/**" --ignore="**/_Index/**" src tests
-rojo build default.project.json -o build.rbxl
+bash scripts/check.sh --fix     # or: ./scripts/check.ps1 -Fix
 ```
+
+`--fix` formats the code first. Without it, the script only checks, like CI.
 
 For anything that runs in Roblox (remotes, data, UI), also play-test it in Studio and say in the pull request what you tested.
 

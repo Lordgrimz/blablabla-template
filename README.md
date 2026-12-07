@@ -136,6 +136,16 @@ Open `test.rbxl` in Studio and press **Run** (F8). The Output window shows the r
 
 ## Checks (same as CI)
 
+One command runs the format, lint and type checks. `--fix` formats the code first:
+
+```sh
+bash scripts/check.sh --fix     # or: ./scripts/check.ps1 -Fix
+```
+
+When Claude Code finishes a turn that changed `src/` or `tests/`, the Stop hook in `.claude/settings.json` runs the same script and sends any failure back to the agent to fix.
+
+The script runs these commands, which CI also runs:
+
 ```sh
 stylua --check src tests
 selene src tests

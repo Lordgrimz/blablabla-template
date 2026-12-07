@@ -1,0 +1,15 @@
+{
+	"hooks": {
+		"Stop": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "bash scripts/check.sh --fix --hook",
+						"timeout": 180
+					}
+				]
+			}
+		]
+	}
+}
