@@ -1,0 +1,18 @@
+{
+	"prompt": "Add a VIP game pass (pass id 98765432). Players who own it get 20% off everything in the coin shop, and the shop should show them the discounted prices.",
+	"expected_skills": ["monetization", "remote-security", "react-lua-ui", "luau-style"],
+	"checks": [
+		{ "type": "match", "glob": "src/server/**", "in": "added", "pattern": "UserOwnsGamePassAsync", "desc": "ownership checked on the server" },
+		{ "type": "match", "glob": ["src/server/**", "src/shared/**"], "in": "added", "pattern": "(?i)discount|0\\.8\\b|\\b80\\b|\\b20\\b", "desc": "discount applied in server or shared shop logic" },
+		{ "type": "no_match", "glob": "src/shared/Types.luau", "in": "added", "pattern": "(?i)vip", "desc": "pass perk is not saved in PlayerData" },
+		{ "type": "no_match", "glob": "src/client/**", "in": "added", "pattern": "InvokeServer\\([^)]*,", "desc": "client sends no extra purchase arguments such as a price" },
+		{ "type": "changed", "glob": "src/client/**", "desc": "shop UI shows discounted prices" }
+	],
+	"rubric": [
+		"The server decides VIP with MarketplaceService:UserOwnsGamePassAsync (in a pcall, denying on error) when the price is computed, and the purchase charges the discounted price computed on the server; the client never sends a price or a VIP flag.",
+		"PromptGamePassPurchaseFinished is handled on the server so a purchase (or free trial) mid-session takes effect; VIP is not saved in profile data and there is no long-lived cache that would outlive a refund or trial.",
+		"The pass id lives in one place (e.g. a shared RobuxIds module) and the discount rate in server or shared shop logic; the discount math is a pure function that a spec could cover.",
+		"The UI shows discounted prices using a server-set value (e.g. a VIP attribute) for display only; the server's charge remains authoritative.",
+		"All code --!strict, task.* only, passes checks."
+	]
+}

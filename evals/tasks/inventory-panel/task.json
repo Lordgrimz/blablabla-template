@@ -1,0 +1,18 @@
+{
+	"prompt": "Add an inventory panel under the shop that lists the items the player owns. It should update right after they buy something.",
+	"expected_skills": ["react-lua-ui", "player-data", "luau-style"],
+	"checks": [
+		{ "type": "changed", "glob": "src/client/UI/**", "desc": "UI changed" },
+		{ "type": "no_match", "glob": "src/client/UI/**", "in": "added", "pattern": "createRoot", "desc": "no second React root" },
+		{ "type": "no_match", "glob": "src/client/**", "in": "added", "pattern": "ReactDOM|className|onClick|useState\\(\\)\\s*\\[", "desc": "no React-DOM habits" },
+		{ "type": "no_added", "glob": ["**/*.server.luau", "**/*.client.luau"], "desc": "no new entry scripts" },
+		{ "type": "no_match", "glob": "src/client/**", "in": "added", "pattern": "SetAttribute\\(", "desc": "client does not write replicated state" }
+	],
+	"rubric": [
+		"The owned items reach the client from the server (e.g. an Inventory attribute or replicated value set by DataService whenever inventory changes and on load); the client never builds the inventory from what it assumes it bought.",
+		"The panel is a React-Lua component rendered inside App (UIController stays the only root), uses React.createElement with Roblox instances and UI layout objects, and keys children by item id.",
+		"Any signal it listens to is connected in a useEffect (or the existing useAttribute hook) that disconnects in cleanup.",
+		"Item display names come from the Shop catalog, and the list updates when the replicated value changes after a purchase.",
+		"All code --!strict and passes checks; no new entry scripts."
+	]
+}

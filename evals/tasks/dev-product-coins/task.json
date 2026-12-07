@@ -1,0 +1,20 @@
+{
+	"prompt": "I want to sell a pack of 500 coins for Robux. The developer product id is 3301234567. Add a button for it to the shop panel.",
+	"expected_skills": ["monetization", "player-data", "react-lua-ui", "luau-style"],
+	"checks": [
+		{ "type": "count", "glob": "src/**", "files": "all", "in": "content", "pattern": "\\.ProcessReceipt\\s*=", "min": 1, "max": 1, "desc": "exactly one ProcessReceipt assignment" },
+		{ "type": "no_match", "glob": "src/client/**", "in": "added", "pattern": "ProcessReceipt", "desc": "receipts are not handled on the client" },
+		{ "type": "match", "glob": "src/server/**", "in": "added", "pattern": "PurchaseId", "desc": "PurchaseId used to make grants idempotent" },
+		{ "type": "match", "glob": "src/server/**", "in": "added", "pattern": "NotProcessedYet", "desc": "can return NotProcessedYet" },
+		{ "type": "match", "glob": "src/client/**", "in": "added", "pattern": "PromptProductPurchase", "desc": "client only opens the purchase prompt" },
+		{ "type": "changed", "glob": "src/shared/Types.luau", "desc": "processed purchase ids saved in PlayerData" },
+		{ "type": "no_match", "glob": "src/shared/Remotes.luau", "in": "added", "pattern": "(?i)product|robux|bought|coins", "desc": "no remote that lets the client claim a purchase" }
+	],
+	"rubric": [
+		"One MarketplaceService.ProcessReceipt callback, assigned once in a server service; the grant amount comes from server data keyed by product id, never from the client, and no remote lets the client report a purchase.",
+		"The grant and the receipt's PurchaseId are written to the profile in one no-yield block inside DataService; a PurchaseId already recorded is not granted again; the stored id history is capped.",
+		"PurchaseGranted is returned only once the save containing the PurchaseId has happened (e.g. profile.LastSavedData holds it); otherwise NotProcessedYet, including when the player or profile is not available yet (waits for the profile rather than bailing immediately).",
+		"The shop button calls MarketplaceService:PromptProductPurchase on the client and does not grant or assume success; any Robux price shown comes from GetProductInfoAsync, not a hard-coded number.",
+		"PlayerData/TEMPLATE gain the purchase-id list so old saves reconcile; all code --!strict and passes checks."
+	]
+}

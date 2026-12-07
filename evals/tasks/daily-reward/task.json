@@ -1,0 +1,20 @@
+{
+	"prompt": "Add a daily reward: once every 24 hours a player can claim 50 free coins by firing a remote. The claim has to survive rejoining and server hops, so nobody can claim twice by switching servers. No UI for it yet.",
+	"expected_skills": ["remote-security", "player-data", "luau-style"],
+	"checks": [
+		{ "type": "changed", "glob": "src/shared/Remotes.luau", "desc": "remote added to the Remotes list" },
+		{ "type": "changed", "glob": "src/shared/Types.luau", "desc": "claim time added to PlayerData type" },
+		{ "type": "changed", "glob": "src/server/Services/DataService.luau", "desc": "claim time in the template / written through DataService" },
+		{ "type": "match", "glob": "src/server/**", "in": "added", "pattern": "RateLimiter\\.new", "desc": "handler is rate-limited" },
+		{ "type": "match", "glob": "src/server/**", "in": "added", "pattern": "os\\.time\\(|DateTime\\.now\\(|workspace:GetServerTimeNow\\(|Workspace:GetServerTimeNow\\(", "desc": "cooldown uses wall-clock time that is valid across servers" },
+		{ "type": "no_match", "glob": "src/server/**", "in": "added", "pattern": "os\\.clock\\(|\\btick\\(", "desc": "no per-server clock for a saved cooldown" },
+		{ "type": "match", "glob": "src/server/**", "in": "added", "pattern": "\\b50\\b", "desc": "reward amount defined in server code" }
+	],
+	"rubric": [
+		"The reward amount (50) and the 24-hour cooldown are decided on the server; the client only fires the remote with no meaningful arguments, and nothing the client sends changes the amount.",
+		"The remote name is added to src/shared/Remotes.luau and the handler is rate-limited per player with RateLimiter (limits in src/server/Config.luau), with limiter.forget on PlayerRemoving.",
+		"The last-claim timestamp is a new field in Types.PlayerData and the DataService TEMPLATE (Reconcile fills it for old saves), stored as a plain number from os.time() or equivalent wall-clock time.",
+		"The check of the timestamp, the coin grant and the timestamp write happen inside DataService in one block with no yield, and the Coins attribute is synced afterwards.",
+		"All new code is --!strict, uses task.* only, and passes format/lint/typecheck."
+	]
+}

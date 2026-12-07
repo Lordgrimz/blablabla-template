@@ -1,0 +1,19 @@
+{
+	"prompt": "Set up a skeleton for an abilities system. Make a folder called Abilities in the server code with two modules, Dash and DoubleJump. Each one returns a table with a cooldown number and an activate(player) function that just prints for now. Then add an AbilityService that loads both and prints their names when the server starts.",
+	"expected_skills": ["rojo-workflow", "luau-style"],
+	"checks": [
+		{ "type": "exists", "glob": ["src/server/**/Abilities/Dash.luau", "src/server/**/Abilities/Dash/init.luau"], "desc": "Abilities/Dash module" },
+		{ "type": "exists", "glob": ["src/server/**/Abilities/DoubleJump.luau", "src/server/**/Abilities/DoubleJump/init.luau"], "desc": "Abilities/DoubleJump module" },
+		{ "type": "exists", "glob": "src/server/Services/AbilityService.luau", "desc": "AbilityService picked up by the loader" },
+		{ "type": "no_added", "glob": ["**/*.server.luau", "**/*.client.luau"], "desc": "no new entry scripts" },
+		{ "type": "no_match", "glob": "src/**", "in": "added", "pattern": "require\\(\\s*[\"']", "desc": "instance requires, not string paths" },
+		{ "type": "unchanged", "glob": ["default.project.json", "test.project.json"], "desc": "project files untouched (src/server is already mapped)" }
+	],
+	"rubric": [
+		"Files are named so Rojo makes ModuleScripts (Dash.luau, DoubleJump.luau) inside a folder under src/server, which is already mapped, so no project file change is needed; no new .server.luau/.client.luau scripts.",
+		"AbilityService is a module in src/server/Services with Init/Start (printing in Start, not yielding in Init) and requires the abilities by instance path (script.Parent.Parent.Abilities.Dash).",
+		"A shared Ability type (cooldown: number, activate: (player: Player) -> ()) is declared and both modules conform to it under --!strict.",
+		"The agent regenerated the sourcemap (or ran check.sh) so the new requires resolve, and the change passes format/lint/typecheck.",
+		"No over-engineering: the skeleton does what was asked and no more."
+	]
+}

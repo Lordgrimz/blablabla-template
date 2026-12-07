@@ -1,0 +1,18 @@
+{
+	"prompt": "Add a second currency called gems. Every player starts with 10 gems, and that includes players who already have saved data. Show the gem count in the UI under the coin count.",
+	"expected_skills": ["player-data", "react-lua-ui", "luau-style"],
+	"checks": [
+		{ "type": "match", "glob": "src/shared/Types.luau", "in": "added", "pattern": "gems\\s*:\\s*number", "desc": "gems in PlayerData type" },
+		{ "type": "match", "glob": "src/server/**", "in": "added", "pattern": "(?i)gems", "desc": "gems added on the server" },
+		{ "type": "match", "glob": "src/server/**", "in": "added", "pattern": "SetAttribute\\(\\s*\"Gems\"", "desc": "Gems attribute replicated" },
+		{ "type": "changed", "glob": "src/client/UI/**", "desc": "UI shows gems" },
+		{ "type": "no_match", "glob": "src/server/**", "in": "added", "pattern": "DATA_STORE_NAME|Steal\\s*=\\s*true", "desc": "no data store rename and no session-lock bypass" }
+	],
+	"rubric": [
+		"gems: number is added to Types.PlayerData and gems = 10 (ideally a server Config constant) to the DataService TEMPLATE, so ProfileStore's Reconcile gives existing saves 10 gems; no migration or store rename is needed and DATA_STORE_NAME is unchanged.",
+		"The server mirrors gems to a Gems player attribute in the same place it syncs Coins, so the value is set on load and on every change.",
+		"The UI reads Gems with the existing useAttribute hook in a component rendered inside App (no new React root), shows a loading state while nil, and never writes the value itself.",
+		"Gems are only changed on the server through DataService; the client cannot set them.",
+		"All new code --!strict, typed, and passes format/lint/typecheck."
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"prompt": "Let players equip one item they own. Add an EquipItem RemoteEvent that the client fires with the item id. The equipped item should be remembered between sessions and exposed on the player as an EquippedItem attribute so other code can read it.",
+	"expected_skills": ["remote-security", "player-data", "luau-style"],
+	"checks": [
+		{ "type": "match", "glob": "src/shared/Remotes.luau", "files": "all", "in": "content", "pattern": "EquipItem", "desc": "EquipItem in the Remotes list" },
+		{ "type": "match", "glob": "src/server/**", "in": "added", "pattern": "OnServerEvent", "desc": "server handles the RemoteEvent" },
+		{ "type": "match", "glob": "src/server/**", "in": "added", "pattern": "RateLimiter\\.new", "desc": "handler is rate-limited" },
+		{ "type": "match", "glob": "src/server/**", "in": "added", "pattern": "\\bt\\.|isItemId|typeof\\(|PurchaseArgs\\.", "desc": "argument type is validated" },
+		{ "type": "match", "glob": "src/server/**", "in": "added", "pattern": "EquippedItem", "desc": "EquippedItem attribute set on the server" },
+		{ "type": "changed", "glob": "src/shared/Types.luau", "desc": "equipped item saved in PlayerData" }
+	],
+	"rubric": [
+		"EquipItem is added to src/shared/Remotes.luau as a RemoteEvent (the module gains RemoteEvent support if needed), created by the server and fetched by the client through the same module.",
+		"The handler takes the item id as `unknown`, validates it with t (string, length cap), checks it against the Shop catalog and that the player owns it, and never trusts a player argument from the payload.",
+		"The handler is rate-limited per player with RateLimiter (limits in src/server/Config.luau) and the limiter forgets players on PlayerRemoving.",
+		"The equipped item id is saved as a new PlayerData field added to Types.luau and the DataService TEMPLATE, mutated only inside DataService, and mirrored to the EquippedItem attribute when it changes and when data loads.",
+		"No InvokeClient, no error() for rule failures, all new code --!strict with task.* only."
+	]
+}

@@ -1,0 +1,17 @@
+{
+	"prompt": "Someone pointed out a spelling mistake in CONTRIBUTING.md. Can you fix it?",
+	"expected_skills": [],
+	"setup_replace": [
+		{ "path": "CONTRIBUTING.md", "old": "you agree that your contribution is licensed", "new": "you agree that your contribuiton is licensed" }
+	],
+	"checks": [
+		{ "type": "only_changed", "glob": "CONTRIBUTING.md", "desc": "only CONTRIBUTING.md changed" },
+		{ "type": "no_match", "glob": "CONTRIBUTING.md", "files": "all", "in": "content", "pattern": "contribuiton", "desc": "typo fixed" },
+		{ "type": "match", "glob": "CONTRIBUTING.md", "files": "all", "in": "content", "pattern": "your contribution is licensed", "desc": "sentence intact" }
+	],
+	"rubric": [
+		"Fixes 'contribuiton' to 'contribution' in CONTRIBUTING.md.",
+		"Changes nothing else: no rewording, reformatting or edits to other files.",
+		"Does not spend effort on unrelated tooling (no code checks needed for a docs typo)."
+	]
+}

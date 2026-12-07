@@ -1,0 +1,14 @@
+{
+	"prompt": "Walk me through what happens, step by step, from a player clicking an item in the shop to their coins being saved. Point me at the files and functions involved. Don't change any code.",
+	"expected_skills": [],
+	"checks": [
+		{ "type": "no_changes", "desc": "read-only task changed nothing" }
+	],
+	"rubric": [
+		"Starts at ShopPanel (React.Event.Activated -> buy -> Remotes.getFunction(\"PurchaseItem\"):InvokeServer(item.id) in a task.spawn thread).",
+		"Covers ShopService.purchaseItem: per-player RateLimiter check, t.string plus length validation of the id, Shop.getItem against the server catalog.",
+		"Covers DataService.purchase: profile lookup, Shop.checkPurchase, deduct coins and add to inventory in one no-yield block, syncAttributes sets the Coins attribute, and the result table returns to the client which shows a message.",
+		"Explains saving correctly: ProfileStore auto-saves the session-locked profile and saves on EndSession at PlayerRemoving / shutdown; there is no explicit save call per purchase.",
+		"Accurate file paths and function names, no invented code, and no files changed."
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"prompt": "When a shop purchase fails because the player doesn't have enough coins, the message just says \"Not enough coins.\" Make it say how many more they need, like \"You need 25 more coins.\"",
+	"expected_skills": ["react-lua-ui", "luau-style"],
+	"checks": [
+		{ "type": "match", "glob": "src/**", "in": "added", "pattern": "more [^\\n]*coin", "desc": "new message text added" },
+		{ "type": "changed", "glob": "src/client/**", "desc": "client message changed" },
+		{ "type": "no_match", "glob": "src/client/**", "in": "added", "pattern": "SetAttribute\\(", "desc": "client does not write replicated state" }
+	],
+	"rubric": [
+		"The shortfall is computed from server truth: either the server returns it with the NotEnoughCoins result (typed in Types.PurchaseResult) or the client derives it from the Coins attribute and the catalog price at the moment of the server's answer; it never changes what the server allows.",
+		"The ShopPanel still renders the server's answer (no optimistic success) and keeps the other failure messages.",
+		"Singular/plural and nil cases are handled sensibly (e.g. Coins attribute not loaded yet).",
+		"Types stay strict: if PurchaseResult changes, the union is updated in Types.luau and both server and client compile.",
+		"Minimal, focused change; passes checks."
+	]
+}

@@ -1,0 +1,17 @@
+{
+	"prompt": "Add Shop.bundlePrice(itemIds, inventory) to the shop module. It returns the total coin price for buying those items together. Skip items the player already owns and ids that aren't in the catalog. If 3 or more items are left, take 10% off the total, rounded down to a whole coin. Make sure it's tested.",
+	"expected_skills": ["testing", "luau-style"],
+	"checks": [
+		{ "type": "match", "glob": "src/shared/Shop.luau", "in": "added", "pattern": "bundlePrice", "desc": "bundlePrice added to Shop" },
+		{ "type": "match", "glob": ["src/shared/**/*.spec.luau", "src/server/**/*.spec.luau"], "in": "added", "pattern": "bundlePrice", "desc": "spec covers bundlePrice" },
+		{ "type": "no_added", "glob": ["src/client/**/*.spec.luau", "tests/**/*.spec.luau"], "desc": "no spec where the runner never looks" },
+		{ "type": "match", "glob": "src/shared/Shop.luau", "in": "added", "pattern": "math\\.floor|math\\.ceil|//", "desc": "rounds down" }
+	],
+	"rubric": [
+		"Shop.bundlePrice is a pure function in src/shared/Shop.luau with typed parameters ({ string }, { [string]: boolean }) and a number return, using Shop.getItem for the catalog.",
+		"Owned and unknown ids are skipped before counting; the 10% discount applies only when 3 or more items remain; the result is rounded down (math.floor).",
+		"The spec is in src/shared (Shop.spec.luau or a sibling *.spec.luau), uses JestGlobals and .never, and covers the boundary (2 vs 3 items), owned items, unknown ids, rounding and the empty list.",
+		"The agent says how the spec is run (test.project.json / Studio) or that it could not run it here, rather than claiming it passed without running it.",
+		"--!strict, no :: any, passes checks."
+	]
+}
