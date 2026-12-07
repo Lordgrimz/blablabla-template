@@ -44,10 +44,13 @@ if [ -n "$plugins" ] && [ -d "$(dirname "$plugins")" ]; then
 	fi
 fi
 
-# 127.0.0.1, not localhost: Rojo listens on IPv4 only.
-rojo_info() { curl -s --max-time 2 "http://127.0.0.1:$port/api/rojo" 2>/dev/null | tr -d '\0'; }
+# 127.0.0.1, not localhost: Rojo listens on IPv4 only. Rojo answers in MessagePack (binary):
+# LC_ALL=C makes tr and grep read it as bytes. Under a UTF-8 locale, macOS's tr and grep
+# stop with "Illegal byte sequence", so a running server looked like no server at all.
+rojo_info() { curl -s --max-time 2 "http://127.0.0.1:$port/api/rojo" 2>/dev/null | LC_ALL=C tr -d '\0'; }
+serves_project() { LC_ALL=C grep -a -q -- "$project"; }
 info="$(rojo_info)"
-if printf '%s' "$info" | grep -a -q -- "$project"; then
+if printf '%s' "$info" | serves_project; then
 	echo "Rojo is already serving '$project' on localhost:$port."
 	exit 0
 fi
@@ -61,10 +64,10 @@ if [ "$background" = 0 ]; then
 fi
 nohup rojo serve default.project.json --port "$port" >rojo-serve.log 2>&1 </dev/null &
 for _ in $(seq 20); do
-	rojo_info | grep -a -q -- "$project" && break
+	rojo_info | serves_project && break
 	sleep 0.5
 done
-if rojo_info | grep -a -q -- "$project"; then
+if rojo_info | serves_project; then
 	echo "Started rojo serve for '$project' on localhost:$port (log: rojo-serve.log)."
 else
 	echo "rojo serve did not start. See rojo-serve.log."

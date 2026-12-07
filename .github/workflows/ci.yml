@@ -150,8 +150,9 @@ jobs:
         run: |
           bash scripts/dev.sh --background
           project="$(sed -n 's/^[[:space:]]*"name":[[:space:]]*"\([^"]*\)".*/\1/p' default.project.json | head -1)"
-          info="$(curl -s --max-time 5 http://127.0.0.1:34872/api/rojo | tr -d '\0')" || true
-          if grep -a -q -- "$project" <<<"$info"; then
+          # Rojo answers in MessagePack; LC_ALL=C keeps macOS's tr and grep from rejecting the bytes.
+          info="$(curl -s --max-time 5 http://127.0.0.1:34872/api/rojo | LC_ALL=C tr -d '\0')" || true
+          if LC_ALL=C grep -a -q -- "$project" <<<"$info"; then
             echo "rojo serve answers for '$project'."
           else
             echo "::error::rojo serve did not answer on 127.0.0.1:34872"
