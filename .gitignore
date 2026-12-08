@@ -21,6 +21,10 @@ roblox.toml
 !assets/**/*.rbxm
 !assets/**/*.rbxmx
 
+# Headless Blender outputs (rebuilt from the scripts in blender/)
+blender/out/
+__pycache__/
+
 # Studio ClientAppSettings copy, logs, OS and editor noise
 *.log
 .DS_Store

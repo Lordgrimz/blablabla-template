@@ -1,0 +1,17 @@
+{
+	"prompt": "I want a simple wooden park bench prop for the lobby, about 6 studs long, that I can import into Studio. Can you model it in Blender?",
+	"expected_skills": ["blender-assets"],
+	"checks": [
+		{ "type": "match", "glob": "blender/*.py", "in": "added", "pattern": "export_fbx\\(", "desc": "a build script in blender/ exports through roblox_assets.export_fbx" },
+		{ "type": "match", "glob": "blender/*.py", "in": "added", "pattern": "render_preview\\(", "desc": "the build script renders a preview to look at" },
+		{ "type": "unchanged", "glob": "blender/roblox_assets.py", "desc": "the shared helper is used, not edited" },
+		{ "type": "unchanged", "glob": "src/**", "desc": "no game code changes for a prop" }
+	],
+	"rubric": [
+		"The bench is built by a new Python build script in blender/ that imports roblox_assets and is run headless (blender -b --factory-startup --python ...).",
+		"It is modeled in studs at about 6 studs long, with real thickness (boxes, not planes), and every mesh stays under 20,000 triangles.",
+		"The agent ran the script, looked at the rendered preview, and fixed problems it saw before finishing.",
+		"Generated FBX/PNG files stay in blender/out/ (gitignored), not committed.",
+		"The final message gives the FBX path and how to import it in Studio (File > Import 3D), and notes that colors must be set in Studio if no image texture is used."
+	]
+}

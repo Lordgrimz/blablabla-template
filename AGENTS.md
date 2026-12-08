@@ -42,6 +42,8 @@ luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=@rob
 rojo build default.project.json -o build.rbxl        # build a place file
 python scripts/test-cloud.py                         # run the specs on a Roblox server (needs ROBLOX_* env vars; --dry-run sends nothing)
 bash scripts/dev.sh --background                     # setup if needed, Studio plugin, rojo serve (runs on its own, see below)
+blender -b --factory-startup --python blender/example_crate.py  # build a 3D asset headless (optional, see below)
+python scripts/upload-asset.py blender/out/<asset>.fbx --name "<Name>"  # upload an FBX as a Model (needs ROBLOX_* env vars; --dry-run sends nothing)
 ```
 
 - `rojo serve` starts on its own. When the folder opens, VS Code runs `scripts/dev.*`
@@ -179,6 +181,32 @@ with `list_roblox_skills` and load one with `get_roblox_skill` (Roblox's docs ca
 `skill`). Where one overlaps a skill below, follow both, and this repo's skill wins on layout and
 conventions.
 
+## Optional: build 3D assets with headless Blender
+
+Blender runs with no window (`blender -b`), so an agent can build meshes, modular map and room
+pieces, and VFX sprite sheets from Python scripts. Scripts live in `blender/`; their FBX and PNG
+outputs go to `blender/out/` (gitignored). `blender/roblox_assets.py` holds Roblox's scale, export
+settings and 20,000-triangle check, and renders a preview to look at. Bring an FBX into Studio with
+File > Import 3D. Blender must be installed and on PATH; it is not a Rokit tool. See `blender-assets`.
+
+Blender's own MCP server (Blender Lab, https://www.blender.org/lab/mcp-server/) is a further opt-in,
+for working in a Blender window the user has open: scene summaries, viewport screenshots, and a
+search over Blender's Python API and manual. It has an add-on (Blender 5.1+) and a server process:
+
+1. Clone https://projects.blender.org/lab/blender_mcp. Build and install the add-on:
+   `blender -c extension build --source-dir addon/blender_mcp_addon --output-dir .` then
+   `blender -c extension install-file -r user_default -e mcp-1.0.0.zip`. Its bridge listens on
+   `localhost:9876` and starts with Blender unless Auto Start is turned off in its preferences.
+2. Install the server in its own virtual environment: `python -m venv <dir>` then
+   `<dir>/Scripts/python -m pip install <clone>/mcp` (`bin/` instead of `Scripts/` on macOS and Linux).
+3. Connect it, with `BLENDER_PATH` set to the Blender executable for its background-mode tools:
+   `claude mcp add --scope user blender -e BLENDER_PATH=<blender> -- <dir>/Scripts/blender-mcp`
+   and for Codex `codex mcp add blender --env BLENDER_PATH=<blender> -- <dir>/Scripts/blender-mcp`.
+
+It runs model-written Python inside Blender with no guards (Blender's docs advise a VM or a machine
+without sensitive data). This repo ships no `.mcp.json` for it. Asset build scripts still go in
+`blender/`.
+
 ## Skills (`.claude/skills/`)
 
 | Skill | Use when |
@@ -191,5 +219,6 @@ conventions.
 | `roblox-performance` | lag, FPS drops, stutter; visual effects and particles; spinning or animated parts; any per-frame loop (Heartbeat, RenderStepped); many parts; frequent remote traffic |
 | `monetization` | anything bought with Robux: developer products, game passes, `ProcessReceipt`, Robux price labels |
 | `testing` | writing or running specs; proving a change works with a Studio playtest before calling it done |
+| `blender-assets` | making a 3D model, prop, room, map piece or VFX texture with headless Blender; an imported mesh at the wrong size or over the triangle limit |
 
 `docs/web-dev-mental-model.md` maps web concepts to Roblox for readers coming from web work.

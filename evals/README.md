@@ -1,6 +1,6 @@
 # Skills A/B eval
 
-Measures whether the 8 skills in `.claude/skills/` make a Claude Code agent write better code in this
+Measures whether the 9 skills in `.claude/skills/` make a Claude Code agent write better code in this
 repo. Each task runs in a fresh copy of the repo under two conditions, and the results are compared.
 
 | Condition | What the agent gets |
@@ -83,7 +83,7 @@ automatically before every task run) proves it:
 
 The probe runs haiku once per condition and passes when:
 
-- the debug log reports exactly 8 skills from skill directories (`skills`) or 0 (`no-skills`),
+- the debug log reports exactly 9 skills from skill directories (`skills`) or 0 (`no-skills`),
   and 0 plugin skills; the init event lists all 8 repo skills (`skills`) or none (`no-skills`);
 - only `@builtin` plugins load, no MCP server connects, no `mcp__` tool exists;
 - the agent reports the repo's `CLAUDE.md` and `AGENTS.md` (with `## Hard rules`) and no global
@@ -142,15 +142,16 @@ Check outcomes, not one implementation, unless the prompt fixes a name.
 | `laggy-spinners` (fixture: a laggy server `SpinnerService`) | roblox-performance, luau-style |
 | `abilities-folder` | rojo-workflow, luau-style |
 | `shop-bundle-spec` (hidden spec for `--runtime-cmd`) | testing, luau-style |
+| `blender-bench` (needs Blender on `PATH`) | blender-assets |
 | `contributing-typo` | none |
 | `explain-purchase-flow` (read-only) | none |
 
 ## Known limits
 
-- n is small: 12 tasks x 3 trials is 36 runs per condition. Read lifts as direction, not proof.
+- n is small: 13 tasks x 3 trials is 39 runs per condition. Read lifts as direction, not proof.
 - Skill hits in `no-skills` are 0 by construction; the hit rate matters only for `skills`.
 - `AGENTS.md` still names skills outside its `## Skills` section ("The `testing` skill shows how",
-  "See `remote-security`"), and `README.md`, `CONTRIBUTING.md` and a comment in `Types.luau` mention
+  "See `remote-security`", the Blender section's "See `blender-assets`"), `CLAUDE.md`'s Blender bullet names `blender-assets`, and `README.md`, `CONTRIBUTING.md` and a comment in `Types.luau` mention
   skills. The `no-skills` agent can read those pointers to files that do not exist.
 - Regex checks can miss a correct solution written differently, or pass a wrong one. The judge and
   the per-run failure list in `report.md` are there to catch that; read failures before trusting a number.

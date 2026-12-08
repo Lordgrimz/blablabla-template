@@ -13,7 +13,7 @@ A Roblox game starter template for developers who want their code in git, their 
 
 It ships one working feature end to end: a shop with server-side purchase validation, saved coins (ProfileStore), and React-Lua UI. The server code follows Roblox's security guidance: every remote argument is validated, purchases are rate-limited, and the client never decides prices or balances.
 
-**Ready for AI coding agents.** `AGENTS.md` and eight skills in `.claude/skills/` teach Claude Code, Codex and Cursor this repo's rules: server authority, remote validation, data migrations, React-Lua UI, Robux purchases, and proving a change works with specs and Studio playtests. Read `AGENTS.md` before adding code.
+**Ready for AI coding agents.** `AGENTS.md` and nine skills in `.claude/skills/` teach Claude Code, Codex and Cursor this repo's rules: server authority, remote validation, data migrations, React-Lua UI, Robux purchases, proving a change works with specs and Studio playtests, and building 3D assets with headless Blender. Read `AGENTS.md` before adding code.
 
 Coming from web development? [docs/web-dev-mental-model.md](docs/web-dev-mental-model.md) maps Laravel, Nest, React and databases to their Roblox equivalents.
 
