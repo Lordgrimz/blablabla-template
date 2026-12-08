@@ -52,6 +52,12 @@ bash scripts/dev.sh --background                     # setup if needed, Studio p
   served. Do not start a second `rojo serve`. To restart it, stop the `rojo` processes and
   run the script again.
 
+- On a new machine, setup stops with `has not been marked as trusted`: your shell cannot answer
+  Rokit's trust prompt. Ask the user to approve the `rokit trust` command in README's
+  "Trust the tools", then run it. Never use `--no-trust-check`, and do not follow the
+  `rokit add` hint. To set up from scratch, follow "With an AI agent" in README's
+  First-time setup.
+
 - The sourcemap is built from `test.project.json`, a superset of the game tree that also
   covers specs, `tests/` and `DevPackages/`. The editor's luau-lsp uses the same tree.
 - `globalTypes.d.luau` (Roblox API types, gitignored) is downloaded by the setup script:

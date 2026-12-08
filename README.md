@@ -27,26 +27,115 @@ gh repo create my-game --template Lordgrimz/roblox-game-template --private --clo
 
 Then give the game its own name: change `"name"` in `default.project.json`. Rojo identifies a project by that name, so two games that share it look like the same project to Rojo. Then follow [First-time setup](#first-time-setup).
 
-## Prerequisites
-
-| Tool | Get it |
-|---|---|
-| Roblox Studio | <https://create.roblox.com> |
-| Rokit | <https://github.com/rojo-rbx/rokit> (installs rojo, wally, stylua, selene, luau-lsp for you) |
-| VS Code | <https://code.visualstudio.com> |
-| Rojo Studio plugin | Nothing to do. The dev loop installs it and keeps it at the Rojo version in `rokit.toml`. |
-
 ## First-time setup
 
-```powershell
-git clone <your-repo-url>
-cd <your-repo>
-code .
+Pick the setup that fits you. Each one starts on a machine with nothing installed, and each one includes [trusting the tools](#trust-the-tools-once-per-machine) once per machine.
+
+<details>
+<summary><b>Windows</b>: VS Code, Studio and live sync</summary>
+
+1. Install [Roblox Studio](https://create.roblox.com), [Git for Windows](https://git-scm.com/download/win) and [VS Code](https://code.visualstudio.com). Git for Windows includes Git Bash, which the check script and the Claude Code hooks run in.
+2. Install [Rokit](https://github.com/rojo-rbx/rokit). In PowerShell:
+
+   ```powershell
+   Invoke-RestMethod https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.ps1 | Invoke-Expression
+   ```
+
+   Then close and reopen PowerShell, so that it finds `rokit`.
+3. Run the [trust command](#trust-the-tools-once-per-machine).
+4. Get the code and open it in VS Code:
+
+   ```powershell
+   git clone <your-repo-url>
+   cd <your-repo>
+   code .
+   ```
+
+5. When VS Code asks whether to allow automatic tasks in this folder, choose **Allow**. Install the recommended extensions it offers: Luau Language Server, StyLua, Selene and Rojo. The **Dev loop** task then runs `scripts/dev.ps1`. The first run installs the tools, the packages and the Rojo Studio plugin, then starts `rojo serve`. You can watch it in the Terminal panel.
+6. Start Studio, or restart it if it was open, so that it loads the plugin. Open the **Rojo** panel, open its settings, and turn on **Auto Reconnect**. You do this once per machine.
+
+If PowerShell says that running scripts is disabled on this system when you run a script by hand, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once. Or run the script as `powershell -ExecutionPolicy Bypass -File scripts/setup.ps1`.
+
+</details>
+
+<details>
+<summary><b>macOS</b>: VS Code, Studio and live sync</summary>
+
+1. Install [Roblox Studio](https://create.roblox.com) and [VS Code](https://code.visualstudio.com). If `git --version` does not print a version, install Git with `xcode-select --install`. In VS Code, open the Command Palette and run **Shell Command: Install 'code' command in PATH**.
+2. Install [Rokit](https://github.com/rojo-rbx/rokit). In Terminal:
+
+   ```sh
+   curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
+   ```
+
+   Then open a new Terminal window, so that it finds `rokit`.
+3. Run the [trust command](#trust-the-tools-once-per-machine).
+4. Get the code and open it in VS Code:
+
+   ```sh
+   git clone <your-repo-url>
+   cd <your-repo>
+   code .
+   ```
+
+5. When VS Code asks whether to allow automatic tasks in this folder, choose **Allow**. Install the recommended extensions it offers: Luau Language Server, StyLua, Selene and Rojo. The **Dev loop** task then runs `scripts/dev.sh`. The first run installs the tools, the packages and the Rojo Studio plugin, then starts `rojo serve`. You can watch it in the Terminal panel.
+6. Start Studio, or restart it if it was open, so that it loads the plugin. Open the **Rojo** panel, open its settings, and turn on **Auto Reconnect**. You do this once per machine.
+
+</details>
+
+<details>
+<summary><b>Simple</b>: try the template on any OS, with no editor setup</summary>
+
+You build a place file and open it in Studio. There is no live sync: after you change a `.luau` file, build again and reopen the place.
+
+1. Install [Roblox Studio](https://create.roblox.com) and Rokit (step 2 of the Windows or macOS setup).
+2. Run the [trust command](#trust-the-tools-once-per-machine).
+3. Get the code with `git clone <your-repo-url>`, or with **Code > Download ZIP** on the repo page. Open a terminal in the folder.
+4. Install the packages and build the place. On Windows, in PowerShell:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts/setup.ps1
+   rojo build default.project.json -o game.rbxl
+   ```
+
+   On macOS or Linux:
+
+   ```sh
+   bash scripts/setup.sh
+   rojo build default.project.json -o game.rbxl
+   ```
+
+5. In Studio, choose **File > Open from File**, open `game.rbxl` and press **Play**. The coin count and the shop appear on screen. In Studio, saved data goes to a throwaway in-memory store, so you do not need to publish anything.
+
+Linux: Roblox Studio does not run on Linux. Install Rokit with the macOS command, but first install `unzip` (on Ubuntu: `sudo apt install unzip`), because Rokit's installer needs it. Steps 2 to 4 and the [checks](#checks-same-as-ci) work. To run the specs, use [Roblox servers](#run-the-tests-on-roblox-servers-ci).
+
+</details>
+
+<details>
+<summary><b>With an AI agent</b>: Claude Code, Codex or Cursor runs the setup</summary>
+
+The agent runs the commands. You do what it cannot do: install apps, approve the tools and click in Studio. Each step says who does it.
+
+1. **You:** install Roblox Studio, Git and Rokit (steps 1 and 2 of the Windows or macOS setup).
+2. **You:** clone the repo and open the folder in your agent. Tell it: *Set up this repo. Follow "With an AI agent" in README.md.*
+3. **Agent:** ask the user to approve the [trust command](#trust-the-tools-once-per-machine), then run it. Do not use `rokit install --no-trust-check`, and do not follow the `rokit add` hint in Rokit's error.
+4. **Agent:** run `bash scripts/dev.sh --background`. On Windows, use Git Bash: `& "C:\Program Files\Git\bin\bash.exe" scripts/dev.sh --background` from PowerShell, because plain `bash` there can start WSL. The script runs setup, installs the Rojo Studio plugin and starts `rojo serve`. It worked when it prints `Started rojo serve` or `Rojo is already serving`. If it prints `Setup failed`, run `bash scripts/setup.sh` to see the error. In Claude Code, the SessionStart hook already ran this script when the session started. Run it again only if setup failed then.
+5. **Agent:** run `bash scripts/check.sh`. It passes on a fresh clone.
+6. **You:** start Studio. Open the **Rojo** panel, open its settings, and turn on **Auto Reconnect**. You do this once per machine.
+
+From then on, the agent follows `AGENTS.md`. To let it playtest in Studio, connect the [Roblox Studio MCP server](AGENTS.md#optional-let-the-agent-see-and-drive-studio-roblox-studio-mcp-server).
+
+</details>
+
+### Trust the tools (once per machine)
+
+Rokit installs only the tools that you trust. In a terminal, it asks you about each tool in `rokit.toml`. When no one can answer the prompt, it stops with `The following tool has not been marked as trusted` instead. That happens in the dev loop that VS Code and Claude Code start, in an AI agent's shell and in CI. Trust the tools once, after you install Rokit. The command is the same in PowerShell and in a Unix shell:
+
+```sh
+rokit trust rojo-rbx/rojo UpliftGames/wally Kampfkarren/selene JohnnyMorganz/StyLua JohnnyMorganz/luau-lsp JohnnyMorganz/wally-package-types
 ```
 
-1. When VS Code asks whether to allow automatic tasks in this folder, choose **Allow**. Also install the recommended extensions it offers: Luau Language Server, StyLua, Selene and Rojo.
-2. The **Dev loop** task then runs `scripts/dev.ps1` (Windows) or `scripts/dev.sh`, and you can watch it in the Terminal panel. The first run installs the tools and packages (`scripts/setup.*`) and the Rojo Studio plugin, then starts `rojo serve`. If Rokit asks you to trust a tool, answer yes.
-3. Once per machine, in Studio: open the **Rojo** panel, open its settings, and turn on **Auto Reconnect**.
+When you add a tool to `rokit.toml`, add it to this command too.
 
 ## Daily loop
 
