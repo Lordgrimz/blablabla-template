@@ -98,5 +98,7 @@ display; EEVEE does not).
 
 When the user has Blender open and wants you to work in that window, Blender Lab's MCP server
 (see AGENTS.md) gives you its scene, viewport screenshots and a search over Blender's Python API
-and manual docs. Use `search_api_docs` when unsure of a bpy call. Still keep the asset's build
+and manual docs. Use `search_api_docs` when unsure of a bpy call, with plain words or parameter
+names (`fbx`, `apply_scale_options`): dotted paths like `export_scene.fbx` match nothing. For a
+known dotted name use `get_python_api_docs`. Still keep the asset's build
 script in `blender/`: what you do in a live session is not in git.

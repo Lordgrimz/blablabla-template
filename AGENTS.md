@@ -203,6 +203,11 @@ search over Blender's Python API and manual. It has an add-on (Blender 5.1+) and
    `claude mcp add --scope user blender -e BLENDER_PATH=<blender> -- <dir>/Scripts/blender-mcp`
    and for Codex `codex mcp add blender --env BLENDER_PATH=<blender> -- <dir>/Scripts/blender-mcp`.
 
+On Windows its `*_for_cli` tools (background Blender) time out: the Blender child inherits the
+server's stdin pipe and blocks on it at startup. Until that is fixed upstream, add
+`stdin=subprocess.DEVNULL,` to the `subprocess.run` call in the installed
+`blmcp/tools_helpers/blender_cli.py` (checked with blender-mcp 1.0.2 and Blender 5.3).
+
 It runs model-written Python inside Blender with no guards (Blender's docs advise a VM or a machine
 without sensitive data). This repo ships no `.mcp.json` for it. Asset build scripts still go in
 `blender/`.
