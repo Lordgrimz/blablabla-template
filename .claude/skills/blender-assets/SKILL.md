@@ -81,7 +81,8 @@ display; EEVEE does not).
   uploads it as a Model package (20 MB limit) and prints the asset ID; `--asset-id <id>` uploads a
   new version; `--dry-run` sends nothing. Needs `ROBLOX_API_KEY` (Assets API, Read and Write) and
   `ROBLOX_CREATOR_USER_ID` or `ROBLOX_CREATOR_GROUP_ID`. Only run it when the user asks; the
-  user inserts it from Toolbox > Inventory > My Packages.
+  user inserts it from Toolbox > Inventory > My Packages. Roblox takes about 10-15 seconds to
+  process a small FBX; the script waits (create and `--asset-id` update both checked, December 2026).
 - **Keeping it in git:** the build script is what you commit. After importing, Studio holds the
   MeshPart. If the game needs it synced, save it from Studio as `.rbxm` into `assets/` (see
   "Studio versus git" in AGENTS.md).
