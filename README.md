@@ -145,7 +145,7 @@ Nothing to start by hand:
 - **Starting a Claude Code session** runs the same script through the SessionStart hook in `.claude/settings.json`. The server keeps running in the background and logs to `rojo-serve.log`.
 - **Opening your published place in Studio** connects to Rojo by itself, after you have connected it once. For a local file or a new Baseplate, Rojo pops up "Project is serving... Connect?" within 30 seconds; click **Connect**.
 
-Then edit `.luau` files in VS Code. Saving formats the file, and Rojo pushes it into Studio right away. Press **Play** in Studio to test, or use **Test > Clients and Servers** to run several players.
+Then edit `.luau` files in VS Code. Saving formats the file, and Rojo pushes it into Studio right away. Press **Play** in Studio to test, or use the **Server & Clients** test mode to run several players.
 
 The first time a session connects, Rojo asks you to confirm only if Studio differs from your files, for example when someone edited a script in Studio. Accepting makes Studio match the files.
 

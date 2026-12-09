@@ -1,13 +1,14 @@
 ---
 name: testing
-description: Proving a change works in this repo - Jest-Lua specs for pure logic (where *.spec.luau files go, requiring the module and JestGlobals, moving logic out of a service so it can be specced), running specs by hand or through the Roblox Studio MCP server, playtesting behaviour through MCP (start_stop_play, execute_luau on Server and Client, polling state, character, keyboard and mouse input, screen capture, console), and what Studio cannot test (DataStores, Robux purchases, several players). Use whenever you write, run or fix tests or specs, are asked to "prove it works", verify a feature before calling it done, playtest, or a test fails.
+description: Proving a change works in this repo - Jest-Lua specs for pure logic (where *.spec.luau files go, requiring the module and JestGlobals, moving logic out of a service so it can be specced), running specs by hand or through the Roblox Studio MCP server, playtesting behaviour through MCP (start_stop_play, execute_luau on Server and Client, polling state, character, keyboard and mouse input, screen capture, console), several-player tests (Server & Clients by hand, StudioTestService through MCP, acting as each client, EndTest to close every window), and what Studio cannot test (DataStores, Robux purchases). Use whenever you write, run or fix tests or specs, are asked to "prove it works", verify a feature before calling it done, playtest, or a test fails.
 ---
 
 # Testing and playtesting
 
 Sources: Jest-Lua docs (jsdotlua.github.io/jest-lua), Roblox Creator Docs "Studio MCP server"
 (create.roblox.com/docs/studio/mcp) and the tool schemas the server lists, Roblox Creator Docs
-on testing developer product purchases. Every MCP call below was run against this template.
+on testing developer product purchases, "Testing modes" (create.roblox.com/docs/studio/testing-modes)
+and the StudioTestService reference. Every MCP call below was run against this template.
 
 A change is done when it was exercised. `scripts/check.sh` proves format, lint and types, never
 behaviour: a door placed with `Position` in `default.project.json` passed it and still sat at the
@@ -152,6 +153,68 @@ Example run on this template: Server `Coins` is 100; click `party_hat`; Server `
 75; the Client `Message` label reads `Bought Party Hat!`. Change code on disk only; do not edit
 scripts or save the place through MCP tools.
 
+## Several players (Server & Clients)
+
+Use it for combat, trading, teams and anything one player sees of another.
+
+**By hand.** In the Test tab, set the testing-mode dropdown to **Server & Clients**, pick the
+client count (1–2 is usually enough, up to 8) and press Play (F7). **End Session** in any of the
+windows closes them all.
+
+**Through MCP.** `start_stop_play` starts a solo test only, and the MCP server has no multi-client
+tool. Use `StudioTestService:ExecuteMultiplayerTestAsync(numPlayers)`, which needs plugin
+security; `execute_luau` on `Edit` has it. Do not use Studio's command-line flags (`-task
+StartServer`, `-task StartClient`): Roblox does not document them, and they did not load the place.
+
+1. In the place's studio, `get_studio_state` must say `Edit` with no test running. Then
+   `execute_luau` `Edit` with the code below. `ExecuteMultiplayerTestAsync` yields until the test
+   ends, so it runs in its own thread and `execute_luau` returns at once. The second argument
+   (`args`) is required: with only one argument the call fails with `Argument 2 missing or nil`.
+   `started` means the test is starting; `FAILED: ...` means no window opened, so there is
+   nothing to close. Never call it again while a test may be running: the second call fails with
+   `a previous one is still in progress`, and the first test keeps going.
+
+```lua
+local failure: string? = nil
+local run = os.time()
+task.spawn(function()
+	local ok, result = pcall(function()
+		return game:GetService("StudioTestService"):ExecuteMultiplayerTestAsync(2, "multitest")
+	end)
+	if not ok then
+		failure = tostring(result)
+	end
+	print(`[MultiTest {run}] ended ok={ok} result={result}`)
+end)
+task.wait(1)
+return if failure then `FAILED: {failure}` else `started run {run}`
+```
+
+2. The server window opens first, then one window per client. The clients can take 60 to 90
+   seconds. Each window is a new `list_roblox_studios` entry with `"name": null` and its own
+   `studio_id`; a window can open before it is listed. Use `get_studio_state` on each entry: the
+   server window's focused DataModel is `Server`, and each client window's is `Client`. The
+   place's own studio stays in `Edit`. The Edit console keeps lines from earlier runs, so trust
+   only a `[MultiTest <run>]` line whose number matches the `started run` you got back.
+3. As soon as the server window is listed, poll `Players:GetPlayers()` on its `Server` DataModel
+   in one `execute_luau` loop with a 120-second deadline, until it holds the expected count and
+   each player has a `Character`. Players are `Player1`, `Player2` and so on. Client windows can be
+   listed after the server already has every player, so list again until there is one `Client`
+   entry per player.
+4. To act as one player, pass that client window's `studio_id` with `"datamodel_type": "Client"`.
+   `Players.LocalPlayer.Name` says which player it is. Read results on the server window's `Server`.
+5. To close, run `game:GetService("StudioTestService"):EndTest("done")` with `execute_luau` on the
+   server window's `Server` DataModel, even after a failure. It closes the server and every client
+   window, and the Edit thread prints `[MultiTest <run>] ended ok=true result=done`. Then check that
+   `list_roblox_studios` has no `"name": null` entries left, and close any place window you
+   opened only for the test.
+
+- On the server, `StudioTestService:AddPlayers(n)` adds clients to a running test. On a client,
+  `LeaveTest()` disconnects that client; check `CanLeaveTest()` first.
+- A Studio window can run only one multiplayer test at a time. A second
+  `ExecuteMultiplayerTestAsync` errors.
+- `GetTestArgs()` has a known issue in client LocalScripts. Read test arguments on the server.
+
 ## What Studio cannot test well
 
 - **DataStores.** `DataService` uses ProfileStore's mock store whenever `RunService:IsStudio()`,
@@ -161,9 +224,8 @@ scripts or save the place through MCP tools.
 - **Robux purchases.** Prompts in Studio are test purchases: no Robux are charged and
   `ProcessReceipt` still runs. The prompt is Roblox UI; if your input cannot reach it, ask the
   user to click it. Then read the granted result on the Server.
-- **Several players.** Test tab > Clients and Servers: pick Local Server and a player count,
-  then Start. Use it for trading, teams and what others see. Check every player from the
-  Server (`Players:GetPlayers()`); which client an MCP `Client` call reaches is unverified.
+- **Several real accounts.** Server & Clients players are local test players, not real accounts,
+  so friend checks and saved data per real account need a published test experience.
 
 ## Roblox's official skills
 
@@ -183,5 +245,5 @@ from December 2026 expose `list_roblox_skills` and `get_roblox_skill` `{"skill_n
 - [ ] Studio ran the latest code (Rojo connected and checked, or a fresh `rojo build`)
 - [ ] Playtest read real state (attributes, CFrames, text), polled for it, and acted as a player
 - [ ] Console has no errors from `src/`
-- [ ] Play stopped; Studio is back in `Edit`
+- [ ] Play stopped; Studio is back in `Edit`. For several players, `EndTest` closed every test window
 - [ ] Report names what was exercised, how, and what Studio could not test

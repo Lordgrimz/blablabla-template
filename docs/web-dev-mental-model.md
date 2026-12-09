@@ -38,7 +38,7 @@ request. The server process dies when the last player leaves, so all memory is t
 | TypeScript `strict` | `--!strict` + luau-lsp | every file |
 | ESLint / Prettier | selene / StyLua | `selene.toml`, `stylua.toml` |
 | Jest | Jest-Lua, run inside Roblox | `*.spec.luau`, `test.project.json` |
-| Local dev environment | Roblox Studio with Play / Test > Clients and Servers | |
+| Local dev environment | Roblox Studio with Play / Server & Clients test mode | |
 | Staging DB | ProfileStore's Mock store in Studio | automatic in `DataService` |
 | Deploy | Studio: File > Publish to Roblox (uploads the whole place, code included) | |
 | Environment variables, secrets | Server-only modules in `ServerStorage`; HttpService secrets in Creator Hub | never in `src/shared/` |
