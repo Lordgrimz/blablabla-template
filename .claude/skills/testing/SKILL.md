@@ -145,7 +145,8 @@ return "TIMEOUT: Coins never set"
      `FindFirstChild(name, true)` on the Client; start the path with `LocalPlayer`.
 6. After each action, poll the Server for the state it should change.
 7. `screen_capture` `{"capture_id": "ScreenCapture_1"}` for layout, colour and placement you
-   cannot read as a value. Look at the image.
+   cannot read as a value. Look at the image. To catch a short particle burst, set the emitter's
+   `TimeScale = 0` on the Client after it fires (particles freeze in place), capture, then restore it.
 8. `get_console_output`. An error from `src/` fails the test, even if the state looked right.
 9. `start_stop_play` `{"is_start": false}`, also after a failure. Check `get_studio_state` says `Edit`.
 

@@ -1,6 +1,6 @@
 """A 4-stud wooden crate. Copy this file to start a new asset.
 
-    blender -b --factory-startup --python blender/example_crate.py
+    blender -b --factory-startup --python-exit-code 1 --python blender/example_crate.py
 
 Writes blender/out/example_crate.fbx and blender/out/example_crate.png.
 """

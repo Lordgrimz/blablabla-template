@@ -1,0 +1,16 @@
+{
+	"prompt": "Make a small spark/impact sprite sheet in Blender that I can use as a ParticleEmitter flipbook for hit effects.",
+	"expected_skills": ["blender-assets"],
+	"checks": [
+		{ "type": "match", "glob": "blender/*.py", "in": "added", "pattern": "render_flipbook\\(", "desc": "a build script in blender/ renders the sheet through roblox_assets.render_flipbook" },
+		{ "type": "match", "glob": "blender/*.py", "in": "added", "pattern": "import roblox_assets|from roblox_assets", "desc": "the build script uses the shared helper module" },
+		{ "type": "unchanged", "glob": "blender/roblox_assets.py", "desc": "the shared helper is used, not edited" },
+		{ "type": "unchanged", "glob": "src/**", "desc": "no game code changes for a texture" }
+	],
+	"rubric": [
+		"A new Python build script in blender/ animates a short spark/impact burst and is run headless (blender -b --factory-startup --python ...).",
+		"It calls roblox_assets.render_flipbook with a grid Roblox supports (2x2, 4x4 or 8x8) and a transparent background, and the output PNG stays in blender/out/ (gitignored).",
+		"The agent ran the script, looked at the rendered sheet, and fixed problems it saw; the effect still reads as a single still frame.",
+		"The final message gives the PNG path and the ParticleEmitter settings to use: FlipbookLayout matching the grid, FlipbookMode OneShot (or Loop) and a framerate within the cap, and that the PNG is uploaded as a Decal/Image in Studio."
+	]
+}

@@ -32,8 +32,10 @@ without asking.
    UI context and fail or misbehave under `-b`.
 3. End with `roblox_assets.export_fbx("<asset>")` then `roblox_assets.render_preview("<asset>")`.
 4. Run from the repo root:
-   `blender -b --factory-startup --python blender/<asset>.py`
+   `blender -b --factory-startup --python-exit-code 1 --python blender/<asset>.py`
    Arguments for your script go after `--`; read them from `sys.argv` after the `"--"` entry.
+   Keep `--python-exit-code 1`: without it a script that raises still exits 0, and the PNG you
+   open next is the stale one from the last good run.
 5. Open `blender/out/<asset>.png` and look at it. Fix and rerun. Never report an asset done
    without having looked at its preview.
 6. Tell the user how to bring it in (see "Into Studio" below). You cannot import into Studio
@@ -41,16 +43,19 @@ without asking.
 
 `roblox_assets.py` already does the Roblox parts: an empty scene with Unit System None (1 Blender
 unit = 1 stud), the FBX settings from Roblox's Blender guide (Apply Scalings: FBX Unit Scale,
-Forward Z, Up Y, selected objects only, modifiers applied, textures embedded), a triangle count
-per mesh that stops the export over Roblox's limit, and Cycles for renders (Cycles works with no
-display; EEVEE does not).
+Forward Z, Up Y, selected objects only, modifiers applied, textures embedded), checks that stop
+the export when a mesh is over Roblox's triangle limit, inside out or flat (and warn on open
+edges), and Cycles on CPU for renders (EEVEE also renders under `-b` but was 4x slower here).
 
 ## Roblox limits and rules
 
 - **20,000 triangles per mesh**, counted after modifiers. Split a bigger model into several
   mesh objects; each becomes its own MeshPart.
 - Geometry should be **watertight**, **quads where possible**, and **never zero thickness**:
-  a wall is a box, not a plane.
+  a wall is a box, not a plane. The export enforces volume; the preview cannot show inside-out
+  faces, so a negative scale baked into a bmesh is caught there, not by looking.
+- **Front faces Blender -Y.** The export maps Blender (x, y, z) to Roblox (-x, z, y), so -Y
+  becomes the MeshPart's Front and Blender +X becomes Roblox -X.
 - One mesh object = one MeshPart. Name objects clearly; the names carry into Studio.
 - Model at real game scale in studs. A default character is about 5 studs tall; doors are
   about 7-8 studs tall, ceilings 10-12.
@@ -65,7 +70,7 @@ display; EEVEE does not).
 | Props (crates, furniture, rocks, signs) | One script per prop, one mesh each |
 | Rooms, buildings | Modular kit: wall, wall-with-door, floor tile, corner, stairs at a shared grid size (say 8 studs). Lay them out in Studio or from Luau, not as one giant mesh |
 | A map or level | Kit pieces plus Roblox Terrain and Parts. A whole map as one mesh breaks the triangle limit, collision and streaming |
-| VFX | Not meshes. Roblox effects are `ParticleEmitter`, `Beam` and `Trail` (see `roblox-performance`). Blender makes their textures: animate the effect, then `roblox_assets.render_flipbook("<name>", start, end, grid=8)` writes one transparent sprite sheet, frames left to right, top to bottom. Set the emitter's `FlipbookLayout` to the matching `Grid2x2`, `Grid4x4` or `Grid8x8` |
+| VFX | Not meshes. Roblox effects are `ParticleEmitter`, `Beam` and `Trail` (see `roblox-performance`). Blender makes their textures: animate the effect, then `roblox_assets.render_flipbook("<name>", start, end, grid=8)` writes one transparent sprite sheet, frames left to right, top to bottom. Set the emitter's `FlipbookLayout` to the matching `Grid2x2`, `Grid4x4` or `Grid8x8`. `FlipbookMode = OneShot` plays the sheet once over each particle's `Lifetime`; `FlipbookFramerate` caps at 30. Clients low on memory turn flipbooks off, so the effect must still read as a still frame |
 | Characters, creatures, organic or highly detailed models | Code-built geometry looks crude here. Prefer a free asset (Poly Haven is CC0; the script can import a downloaded `.glb`/`.fbx` and re-export) or ask the user to provide one |
 
 ## Into Studio
@@ -90,7 +95,7 @@ display; EEVEE does not).
 ## Checklist
 
 - [ ] Script in `blender/`, outputs only in `blender/out/`
-- [ ] Every mesh under 20,000 triangles (the export prints the counts)
+- [ ] Export passed: every mesh under 20,000 triangles, positive volume, no open-edge warnings
 - [ ] Sized in studs; origin at the pivot
 - [ ] Preview rendered and looked at
 - [ ] User told how to import, with the FBX path, and which colors to set in Studio

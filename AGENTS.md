@@ -42,7 +42,7 @@ luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=@rob
 rojo build default.project.json -o build.rbxl        # build a place file
 python scripts/test-cloud.py                         # run the specs on a Roblox server (needs ROBLOX_* env vars; --dry-run sends nothing)
 bash scripts/dev.sh --background                     # setup if needed, Studio plugin, rojo serve (runs on its own, see below)
-blender -b --factory-startup --python blender/example_crate.py  # build a 3D asset headless (optional, see below)
+blender -b --factory-startup --python-exit-code 1 --python blender/example_crate.py  # build a 3D asset headless (optional, see below)
 python scripts/upload-asset.py blender/out/<asset>.fbx --name "<Name>"  # upload an FBX as a Model (needs ROBLOX_* env vars; --dry-run sends nothing)
 ```
 

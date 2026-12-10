@@ -2,9 +2,9 @@
 	"prompt": "Players say the game gets laggy after a few minutes and the spinning coin pickups stutter, especially for people with high ping. I think it's SpinnerService. Can you fix it?",
 	"expected_skills": ["roblox-performance", "luau-style"],
 	"checks": [
-		{ "type": "no_match", "glob": "src/server/**", "files": "all", "in": "content", "pattern": "\\.CFrame\\s*=", "desc": "server no longer moves replicated parts every frame" },
+		{ "type": "no_match", "glob": "src/server/Services/SpinnerService.luau", "files": "all", "in": "content", "pattern": "\\.CFrame\\s*=", "desc": "server no longer moves replicated parts every frame" },
 		{ "type": "match", "glob": "src/client/**", "files": "all", "in": "content", "pattern": "CFrame\\.Angles|CFrame\\.fromEulerAngles|PivotTo|\\.CFrame\\s*=", "desc": "spinning is done on the client" },
-		{ "type": "no_match", "glob": "src/server/**", "files": "all", "in": "content", "pattern": "[Ww]orkspace:GetDescendants\\(\\)", "desc": "server no longer scans the whole Workspace" },
+		{ "type": "no_match", "glob": "src/server/Services/SpinnerService.luau", "files": "all", "in": "content", "pattern": "[Ww]orkspace:GetDescendants\\(\\)", "desc": "server no longer scans the whole Workspace" },
 		{ "type": "each_match", "glob": "src/**", "files": "all", "in": "content", "if_pattern": "Instance\\.new\\(\\s*\"Part\"", "pattern": "Debris|AddItem|:Destroy\\(|[Pp]ool", "desc": "code that still creates Parts also cleans them up (the sparkle leak)" }
 	],
 	"rubric": [

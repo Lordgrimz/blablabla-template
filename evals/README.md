@@ -143,12 +143,13 @@ Check outcomes, not one implementation, unless the prompt fixes a name.
 | `abilities-folder` | rojo-workflow, luau-style |
 | `shop-bundle-spec` (hidden spec for `--runtime-cmd`) | testing, luau-style |
 | `blender-bench` (needs Blender on `PATH`) | blender-assets |
+| `spark-flipbook` (needs Blender on `PATH`) | blender-assets |
 | `contributing-typo` | none |
 | `explain-purchase-flow` (read-only) | none |
 
 ## Known limits
 
-- n is small: 13 tasks x 3 trials is 39 runs per condition. Read lifts as direction, not proof.
+- n is small: 14 tasks x 3 trials is 42 runs per condition. Read lifts as direction, not proof.
 - Skill hits in `no-skills` are 0 by construction; the hit rate matters only for `skills`.
 - `AGENTS.md` still names skills outside its `## Skills` section ("The `testing` skill shows how",
   "See `remote-security`", the Blender section's "See `blender-assets`"), `CLAUDE.md`'s Blender bullet names `blender-assets`, and `README.md`, `CONTRIBUTING.md` and a comment in `Types.luau` mention

@@ -156,7 +156,9 @@ def git(cwd: Path, *args: str, check: bool = True) -> subprocess.CompletedProces
 	)
 
 
-def repo_skill_names() -> list[str]:
+def repo_skill_names(source: str = "head") -> list[str]:
+	if source == "worktree":
+		return sorted(p.parent.name for p in (REPO / ".claude" / "skills").glob("*/SKILL.md"))
 	out = git(REPO, "ls-tree", "-r", "--name-only", "HEAD", ".claude/skills").stdout.split()
 	return sorted({p.split("/")[2] for p in out if p.endswith("/SKILL.md")})
 
@@ -835,6 +837,7 @@ def regrade(results_dir: Path) -> str:
 
 
 def main() -> None:
+	sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # the Windows console codepage can't print the report's characters
 	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 	ap.add_argument("--probe", action="store_true", help="only run the isolation probe")
 	ap.add_argument("--skip-probe", action="store_true", help="run tasks without probing isolation first")
@@ -878,7 +881,7 @@ def main() -> None:
 	out_dir = RESULTS_DIR / (started + ("-probe" if opts.probe else ""))
 	(out_dir / "transcripts").mkdir(parents=True)
 	settings_file = isolation_settings_file(out_dir)
-	repo_skills = repo_skill_names()
+	repo_skills = repo_skill_names(opts.source)
 	log(f"results in {out_dir}; snapshots in {opts.runs_dir / out_dir.name}; git bash {GIT_BASH}")
 
 	try:

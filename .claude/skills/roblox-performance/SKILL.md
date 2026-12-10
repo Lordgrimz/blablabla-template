@@ -22,7 +22,9 @@ tween or shake. A server-side effect replicates every change to every player.
 **2. Visual effects: take the first option that works.**
 1. **A built-in emitter.** `ParticleEmitter` (`Rate` for a steady effect, `:Emit(n)` for a burst,
    which also works with `Enabled = false`), `Beam` between two attachments, `Trail` behind a
-   moving attachment. Create it once per owner (or place it in Studio) and keep it.
+   moving attachment. Create it once per owner (or place it in Studio) and keep it. One emitter
+   makes at most 400 particles a second (100 on mobile): for a denser look add emitters or use
+   bigger, longer-lived particles, not a higher `Rate`.
 2. **A pool of reused instances**, when no emitter can draw it. Take with
    `local part: BasePart = table.remove(pool) or trove:Clone(TEMPLATE)`; give back with
    `part.Transparency = 1` and `table.insert(pool, part)`. Never destroy between uses.
@@ -32,12 +34,16 @@ tween or shake. A server-side effect replicates every change to every player.
 Do not change `ParticleEmitter` properties every frame; Roblox warns this "can have a dramatic
 impact on performance".
 
+`Highlight`: a client shows at most 255, and a disabled one still takes a slot. Adding or removing
+one can rebuild geometry and spike the frame; changing its properties costs nothing. For a
+highlight that toggles often, keep one instance per owner and flip `Enabled` or its transparency.
+
 **3. Pick the frame event by what the work touches.**
 
 | Work | Event in new code | Legacy, do not use |
 |---|---|---|
 | Camera, anything that must follow input before the frame draws | `PreRender`; `BindToRenderStep` when order against the camera matters | `RenderStepped` |
-| Set velocity or forces; change `Motor6D.Transform` | `PreSimulation` | `Stepped` |
+| Set velocity or forces | `PreSimulation` | `Stepped` |
 | Adjust animation tracks (speed, priority) | `PreAnimation` | |
 | React to physics results (did a part enter a zone) | `PostSimulation` | |
 | Cosmetic loops (spin, bob, pulse), periodic game logic | `Heartbeat` (current, not legacy) | |
@@ -151,8 +157,8 @@ return PickupEffectsController
   `FireAllClients` payload go to every player. Set a replicated property only when it changes; a
   server loop or server tween that moves a part every frame floods every client.
 - Batch: one remote call with a list beats 50 calls with one item. Send ids and small numbers.
-- `UnreliableRemoteEvent` for frequent cosmetic updates that may be lost (payloads over 1,000
-  bytes are dropped); `RemoteEvent` for anything that must arrive.
+- `UnreliableRemoteEvent` for frequent cosmetic updates that may be lost (no delivery or order
+  guarantee; payloads over 1,000 bytes are dropped); `RemoteEvent` for anything that must arrive.
 - Client-to-server events are limited to about 500 per second per client, shared by all remotes
   of that type. A client firing every frame is a design problem.
 

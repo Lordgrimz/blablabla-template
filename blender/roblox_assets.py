@@ -3,7 +3,7 @@
 A build script in this folder imports this module, builds geometry with bpy, then calls
 export_fbx() and render_preview(). Run it from the repo root:
 
-    blender -b --factory-startup --python blender/example_crate.py
+    blender -b --factory-startup --python-exit-code 1 --python blender/example_crate.py
 
 Everything it writes goes to blender/out/ (gitignored). The script is the source of truth.
 Roblox rules used here come from the Creator Docs: "Blender" (units, export settings) and
@@ -13,6 +13,7 @@ Roblox rules used here come from the Creator Docs: "Blender" (units, export sett
 import math
 import os
 
+import bmesh
 import bpy
 from mathutils import Vector
 
@@ -46,11 +47,30 @@ def triangle_counts(objects):
     return counts
 
 
+def shape_checks(objects):
+    """Open-edge count and signed volume per mesh, after modifiers.
+
+    Roblox's modeling specifications ask for watertight meshes with volume. A negative volume
+    means the faces point inward, which the Cycles preview cannot show (it draws back faces).
+    """
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    checks = {}
+    for obj in objects:
+        evaluated = obj.evaluated_get(depsgraph)
+        bm = bmesh.new()
+        bm.from_mesh(evaluated.to_mesh())
+        open_edges = sum(1 for edge in bm.edges if not edge.is_manifold)
+        checks[obj.name] = (open_edges, bm.calc_volume(signed=True))
+        bm.free()
+        evaluated.to_mesh_clear()
+    return checks
+
+
 def export_fbx(name, objects=None):
     """Export meshes as blender/out/<name>.fbx with Roblox's documented FBX settings.
 
     Each mesh object becomes one MeshPart in Studio. Fails if any mesh, after modifiers,
-    is over Roblox's per-mesh triangle limit.
+    is over Roblox's per-mesh triangle limit, inside out or flat. Warns on open edges.
     """
     objects = objects or mesh_objects()
     counts = triangle_counts(objects)
@@ -59,6 +79,15 @@ def export_fbx(name, objects=None):
     over = {n: c for n, c in counts.items() if c > TRIANGLE_LIMIT}
     if over:
         raise SystemExit(f"Over Roblox's {TRIANGLE_LIMIT}-triangle limit per mesh: {over}")
+
+    bad = {}
+    for obj_name, (open_edges, volume) in shape_checks(objects).items():
+        if open_edges:
+            print(f"WARNING {obj_name}: {open_edges} open edges; Roblox wants watertight meshes")
+        if volume <= 1e-6:
+            bad[obj_name] = round(volume, 4)
+    if bad:
+        raise SystemExit(f"Inside out (negative volume) or flat (zero volume): {bad}")
 
     for obj in bpy.context.view_layer.objects:
         obj.select_set(obj in objects)
